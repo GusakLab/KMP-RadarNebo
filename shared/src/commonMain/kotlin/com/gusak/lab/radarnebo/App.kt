@@ -26,6 +26,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -36,6 +37,8 @@ import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.gusak.lab.radarnebo.data.MapMode
 import com.gusak.lab.radarnebo.data.ThemeMode
+import com.gusak.lab.radarnebo.domain.usecase.shortCoordinate
+import com.gusak.lab.radarnebo.geo.GeoPoint
 import com.gusak.lab.radarnebo.ui.AppEvents
 import com.gusak.lab.radarnebo.ui.AppRoute
 import com.gusak.lab.radarnebo.ui.AppViewModel
@@ -55,13 +58,25 @@ import com.gusak.lab.radarnebo.ui.map.LocalMapTiles
 import com.gusak.lab.radarnebo.ui.map.MapTiles
 import com.gusak.lab.radarnebo.ui.preview.AppPreviewHost
 import com.gusak.lab.radarnebo.ui.rememberGlassBackdrop
+import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.getKoin
 import org.koin.compose.viewmodel.koinViewModel
+import radarnebo.shared.generated.resources.Res
+import radarnebo.shared.generated.resources.favorites_default_name
+import radarnebo.shared.generated.resources.favorites_subtitle
+import radarnebo.shared.generated.resources.favorites_title
+import radarnebo.shared.generated.resources.nav_favorites
+import radarnebo.shared.generated.resources.nav_map
+import radarnebo.shared.generated.resources.nav_settings
+import radarnebo.shared.generated.resources.settings_title
 
-private enum class Tab(val label: String, val glyph: String) {
-    Map("Map", "◎"),
-    Favorites("Favorites", "★"),
-    Settings("Settings", "⚙"),
+private enum class Tab(val label: StringResource, val glyph: String) {
+    Map(Res.string.nav_map, "◎"),
+    Favorites(Res.string.nav_favorites, "★"),
+    Settings(Res.string.nav_settings, "⚙"),
 }
 
 /**
@@ -147,6 +162,7 @@ private fun AppContent(
     // The cinematic map is a clean full-screen shot: the bar slides away and the map takes its space.
     val navBarVisible = !(tab == Tab.Map && state.settings.mapMode == MapMode.Cinematic)
     val mapBottomInset by animateDpAsState(if (navBarVisible) bottomInset else systemBottom)
+    val addFavorite = rememberAddFavorite(vm)
 
     Box(Modifier.fillMaxSize()) {
         // Surface (not a plain background) so screens inherit the theme's content colour.
@@ -158,7 +174,7 @@ private fun AppContent(
             MapScreen(
                 state,
                 onModeChange = vm::setMapMode,
-                onAddFavorite = vm::addFavorite,
+                onAddFavorite = addFavorite,
                 onRadiusChange = { km -> vm.updateSettings { it.copy(proximityRadiusKm = km) } },
                 onTargetFilterChange = { filter -> vm.updateSettings { it.copy(targetFilter = filter) } },
                 onOpenRequests = onOpenRequests,
@@ -171,6 +187,7 @@ private fun AppContent(
             vm,
             state,
             tab,
+            addFavorite,
             onClose = { onTabChange(Tab.Map) },
             backdrop,
             bottomInset,
@@ -178,6 +195,26 @@ private fun AppContent(
             onAddWidget,
         )
         AppNavigationBar(navBarVisible, state, tab, onTabChange, backdrop)
+    }
+}
+
+/** Adds a favorite; a place added without a name is named after its coordinates, in the device's language. */
+@Composable
+private fun rememberAddFavorite(vm: AppViewModel): (String, GeoPoint) -> Unit {
+    val scope = rememberCoroutineScope()
+    return remember(vm, scope) {
+        { name, point ->
+            scope.launch {
+                val named = name.ifBlank {
+                    getString(
+                        Res.string.favorites_default_name,
+                        shortCoordinate(point.lat),
+                        shortCoordinate(point.lon),
+                    )
+                }
+                vm.addFavorite(named, point)
+            }
+        }
     }
 }
 
@@ -201,7 +238,8 @@ private fun BoxScope.AppNavigationBar(
     ) {
         GlassNavigationBar(
             items = Tab.entries.map { item ->
-                GlassNavItem(item.label, item.glyph, badge = if (item == Tab.Favorites) state.proximity.size else 0)
+                val badge = if (item == Tab.Favorites) state.proximity.size else 0
+                GlassNavItem(stringResource(item.label), item.glyph, badge)
             },
             selectedIndex = tab.ordinal,
             onSelect = { onTabChange(Tab.entries[it]) },
@@ -216,6 +254,7 @@ private fun AppDialogs(
     vm: AppViewModel,
     state: UiState,
     tab: Tab,
+    onAddFavorite: (String, GeoPoint) -> Unit,
     onClose: () -> Unit,
     backdrop: GlassBackdrop,
     bottomInset: Dp,
@@ -227,19 +266,18 @@ private fun AppDialogs(
     )
     GlassDialog(
         visible = tab == Tab.Favorites,
-        title = "Favorite places",
-        subtitle = "Threats within ${state.settings.proximityRadiusKm} km, or region-wide threats in the same " +
-            "oblast, are flagged.",
+        title = stringResource(Res.string.favorites_title),
+        subtitle = stringResource(Res.string.favorites_subtitle, state.settings.proximityRadiusKm),
         onDismiss = onClose,
         backdrop = backdrop,
         modifier = topAndSides,
         bottomInset = bottomInset,
     ) {
-        FavoritesScreen(state, onAdd = vm::addFavorite, onRemove = vm::removeFavorite)
+        FavoritesScreen(state, onAdd = onAddFavorite, onRemove = vm::removeFavorite)
     }
     GlassDialog(
         visible = tab == Tab.Settings,
-        title = "Settings",
+        title = stringResource(Res.string.settings_title),
         onDismiss = onClose,
         backdrop = backdrop,
         modifier = topAndSides,

@@ -191,6 +191,11 @@
     <string name="settings_targets_timeline_description">Show targets and alert threats reported within this time; targets still in flight always show.</string>
     <string name="settings_refresh_interval">Refresh interval</string>
     <string name="settings_refresh_interval_description">The server refreshes its data every 10–15 s; polling faster only uses more battery.</string>
+    <string name="settings_category_widget">Home screen widget</string>
+    <string name="settings_add_widget">Add the widget</string>
+    <string name="settings_add_widget_description">Alerts, targets in the air and today\'s counts on your home screen.</string>
+    <string name="settings_widget_refresh_interval">Widget refresh interval</string>
+    <string name="settings_widget_refresh_interval_description">How often the widget refreshes while the screen is on. It never wakes the phone.</string>
     <string name="settings_connection">Connection</string>
     <string name="settings_request_inspector">Request inspector</string>
     <string name="settings_request_inspector_description">Every request the app sends to its server and the JSON it gets back.</string>
@@ -345,6 +350,7 @@
     <string name="inspector_description">Every request this app made to its server, newest first, with the response.</string>
     <string name="inspector_filter_by_url">Filter by URL</string>
     <string name="inspector_clear">Clear</string>
+    <string name="inspector_all">All (%1$d)</string>
     <string name="inspector_from_clients">From clients (%1$d)</string>
     <string name="inspector_upstream">Upstream (%1$d)</string>
     <string name="inspector_empty">No requests yet.</string>
@@ -364,6 +370,8 @@
     <string name="inspector_request_headers">Request headers</string>
     <string name="inspector_response_headers">Response headers</string>
     <string name="inspector_response_body">Response body</string>
+    <string name="inspector_copy">Copy to clipboard</string>
+    <string name="inspector_copied">Copied ✓</string>
 
     <!-- plurals -->
     <plurals name="targets_reports">

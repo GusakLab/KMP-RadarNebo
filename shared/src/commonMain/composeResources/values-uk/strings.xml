@@ -191,6 +191,11 @@
     <string name="settings_targets_timeline_description">Показувати цілі та загрози, про які повідомили за цей час; цілі, що ще летять, показуються завжди.</string>
     <string name="settings_refresh_interval">Інтервал оновлення</string>
     <string name="settings_refresh_interval_description">Сервер оновлює дані кожні 10–15 с; частіші запити лише витрачають більше заряду.</string>
+    <string name="settings_category_widget">Віджет на головному екрані</string>
+    <string name="settings_add_widget">Додати віджет</string>
+    <string name="settings_add_widget_description">Тривоги, цілі в повітрі та кількість за сьогодні на головному екрані.</string>
+    <string name="settings_widget_refresh_interval">Інтервал оновлення віджета</string>
+    <string name="settings_widget_refresh_interval_description">Як часто віджет оновлюється, поки екран увімкнений. Телефон він ніколи не будить.</string>
     <string name="settings_connection">Підключення</string>
     <string name="settings_request_inspector">Інспектор запитів</string>
     <string name="settings_request_inspector_description">Усі запити застосунку до сервера та JSON-відповіді на них.</string>
@@ -345,6 +350,7 @@
     <string name="inspector_description">Усі запити цього застосунку до сервера, від найновіших, разом із відповідями.</string>
     <string name="inspector_filter_by_url">Фільтр за URL</string>
     <string name="inspector_clear">Очистити</string>
+    <string name="inspector_all">Усі (%1$d)</string>
     <string name="inspector_from_clients">Від клієнтів (%1$d)</string>
     <string name="inspector_upstream">До джерела (%1$d)</string>
     <string name="inspector_empty">Запитів ще немає.</string>
@@ -364,6 +370,8 @@
     <string name="inspector_request_headers">Заголовки запиту</string>
     <string name="inspector_response_headers">Заголовки відповіді</string>
     <string name="inspector_response_body">Тіло відповіді</string>
+    <string name="inspector_copy">Копіювати в буфер обміну</string>
+    <string name="inspector_copied">Скопійовано ✓</string>
 
     <!-- plurals -->
     <plurals name="targets_reports">

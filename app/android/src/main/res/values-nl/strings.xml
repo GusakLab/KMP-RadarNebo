@@ -9,6 +9,4 @@
     <string name="widget_label_yesterday">Gisteren</string>
     <string name="widget_pin_unsupported">Houd het startscherm ingedrukt, open Widgets en kies RadarNebo.</string>
     <string name="widget_label_month">Deze maand</string>
-
-    <!-- New feature: the widget -->
 </resources>

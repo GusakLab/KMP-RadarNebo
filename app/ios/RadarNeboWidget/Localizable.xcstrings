@@ -1,0 +1,159 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Active" : {
+      "comment" : "Under the count of targets in the air now.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actief"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Активні"
+          }
+        }
+      }
+    },
+    "Map of the oblasts under alert and the targets in the air, with today's counts" : {
+      "comment" : "The widget's description in the widget gallery.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaart van de oblasten met luchtalarm en de doelen in de lucht, met de aantallen van vandaag"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Мапа областей під тривогою та цілей у повітрі, з кількістю за сьогодні"
+          }
+        }
+      }
+    },
+    "Map of Ukraine with the oblasts under alert and the targets in the air" : {
+      "comment" : "What VoiceOver says for the widget's map.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaart van Oekraïne met de oblasten met luchtalarm en de doelen in de lucht"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Мапа України з областями під тривогою та цілями в повітрі"
+          }
+        }
+      }
+    },
+    "SIMULATED DATA" : {
+      "comment" : "Over the map when the server serves simulated data, not the real situation.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GESIMULEERDE GEGEVENS"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ІМІТАЦІЯ ДАНИХ"
+          }
+        }
+      }
+    },
+    "Targets per day" : {
+      "comment" : "Title of the chart of targets per day over the last two weeks.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doelen per dag"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цілі за добу"
+          }
+        }
+      }
+    },
+    "This month" : {
+      "comment" : "Under the count of targets this month.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze maand"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цей місяць"
+          }
+        }
+      }
+    },
+    "Today" : {
+      "comment" : "Under the count of targets today.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vandaag"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сьогодні"
+          }
+        }
+      }
+    },
+    "Updated %@" : {
+      "comment" : "How long ago the widget's data was fetched. The argument is a relative time that already says ago, such as \"5 minutes ago\" or \"now\".",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ bijgewerkt"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оновлено %@"
+          }
+        }
+      }
+    },
+    "Yesterday" : {
+      "comment" : "Under the count of targets yesterday.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gisteren"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Учора"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

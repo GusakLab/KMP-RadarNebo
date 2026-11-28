@@ -114,7 +114,6 @@ import com.gusak.lab.radarnebo.ui.map.subtitle
 import com.gusak.lab.radarnebo.ui.map.title
 import com.gusak.lab.radarnebo.ui.preview.PreviewData
 import kotlinx.coroutines.delay
-import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import radarnebo.shared.generated.resources.Res
@@ -138,35 +137,16 @@ import radarnebo.shared.generated.resources.map_threats_near_you
 import radarnebo.shared.generated.resources.map_warning_radius_hint_many
 import radarnebo.shared.generated.resources.map_warning_radius_hint_none
 import radarnebo.shared.generated.resources.map_warning_radius_hint_one
-import radarnebo.shared.generated.resources.server_state_connecting
-import radarnebo.shared.generated.resources.server_state_degraded
-import radarnebo.shared.generated.resources.server_state_live
-import radarnebo.shared.generated.resources.server_state_offline
 import radarnebo.shared.generated.resources.settings_warning_radius
-import radarnebo.shared.generated.resources.status_drone_threat_count
+import radarnebo.shared.generated.resources.status_active
 import radarnebo.shared.generated.resources.status_hide_details
-import radarnebo.shared.generated.resources.status_minutes_seconds_ago
 import radarnebo.shared.generated.resources.status_not_connected
-import radarnebo.shared.generated.resources.status_not_yet
-import radarnebo.shared.generated.resources.status_offline_hint
 import radarnebo.shared.generated.resources.status_reconnect
 import radarnebo.shared.generated.resources.status_reconnecting
-import radarnebo.shared.generated.resources.status_refresh
-import radarnebo.shared.generated.resources.status_refresh_value
 import radarnebo.shared.generated.resources.status_retrying_in
-import radarnebo.shared.generated.resources.status_seconds_ago
-import radarnebo.shared.generated.resources.status_server_hint
 import radarnebo.shared.generated.resources.status_show_details
-import radarnebo.shared.generated.resources.status_show_requests
-import radarnebo.shared.generated.resources.status_showing
 import radarnebo.shared.generated.resources.status_simulated
-import radarnebo.shared.generated.resources.status_source
-import radarnebo.shared.generated.resources.status_source_live
-import radarnebo.shared.generated.resources.status_source_simulated
-import radarnebo.shared.generated.resources.status_threat_count
-import radarnebo.shared.generated.resources.status_updated
-import radarnebo.shared.generated.resources.status_updated_at
-import radarnebo.shared.generated.resources.time_hours_minutes_ago
+import radarnebo.shared.generated.resources.status_today
 import radarnebo.shared.generated.resources.unit_km
 import kotlin.math.roundToInt
 import kotlin.time.Clock
@@ -878,9 +858,9 @@ private fun ShotCaptionCard(caption: ShotCaption, modifier: Modifier, bottom: Dp
 }
 
 /**
- * The data summary and the server's state; tapping it shows more about the server in place. Raw errors and the
- * request inspector are for debug builds only (those with [MapActions.onOpenRequests]): network errors name the
- * server's address.
+ * How many threats are active now and how many targets flew today; tapping it unfolds a chart of targets per day.
+ * The dot shows whether the server answers, and while it doesn't the strip offers to reconnect. Simulated data is
+ * always labelled as such.
  */
 @Composable
 private fun StatusStrip(
@@ -891,9 +871,7 @@ private fun StatusStrip(
     clock: () -> Long,
 ) {
     val server = ServerState.of(state)
-    val debug = actions.onOpenRequests != null
-    val text = statusText(state)
-    Row(
+    Column(
         Modifier
             .clip(RoundedCornerShape(8.dp))
             .background(radarColors.overlay)
@@ -904,78 +882,38 @@ private fun StatusStrip(
                 onClick = onClick,
             )
             .animateContentSize()
-            .padding(horizontal = 10.dp, vertical = 6.dp),
+            .padding(horizontal = 12.dp, vertical = 8.dp),
     ) {
-        // Level with the first line of text, which the dot stays beside while the strip expands.
-        Box(Modifier.padding(top = 4.dp).size(8.dp).background(server.color(), CircleShape))
-        Spacer(Modifier.width(8.dp))
-        Column {
-            Text(text, color = radarColors.onOverlay, fontSize = 12.sp)
-            Text(stringResource(server.label), color = server.color(), fontSize = 11.sp)
-            if (debug) state.error?.let { Text(it, color = radarColors.dangerText, fontSize = 12.sp) }
-            if (server == ServerState.Offline) ReconnectRow(state, actions.onReconnect, clock)
-            if (expanded) ServerDetails(state, server, actions.onOpenRequests, clock)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(8.dp).background(server.color(), CircleShape))
+            Spacer(Modifier.width(10.dp))
+            StatusCount(state.threats.size, stringResource(Res.string.status_active))
+            state.targetStats?.let { stats ->
+                Spacer(Modifier.width(16.dp))
+                StatusCount(stats.today, stringResource(Res.string.status_today))
+            }
+            if (state.simulated) {
+                Spacer(Modifier.width(12.dp))
+                Text(stringResource(Res.string.status_simulated), color = radarColors.warningText, fontSize = 11.sp)
+            }
         }
+        if (server == ServerState.Offline) ReconnectRow(state, actions.onReconnect, clock)
+        if (expanded) DailyTargetsChart(state.targetStats?.days.orEmpty(), Modifier.padding(top = 10.dp))
     }
 }
 
-/** "12 threats (showing 9) · updated 14:05", led by a warning when the data is simulated. */
+/** A count in the status strip, with what it counts under it. */
 @Composable
-private fun statusText(state: UiState): String {
-    val count = state.threats.size
-    val threats = pluralStringResource(
-        if (state.settings.dronesOnly) Res.plurals.status_drone_threat_count else Res.plurals.status_threat_count,
-        count,
-        count,
-    )
-    val showing = if (count > state.mapThreats.size) {
-        " " + stringResource(Res.string.status_showing, state.mapThreats.size)
-    } else {
-        ""
-    }
-    return listOfNotNull(
-        if (state.simulated) stringResource(Res.string.status_simulated) else null,
-        threats + showing,
-        state.lastUpdated?.let { stringResource(Res.string.status_updated_at, formatTime(it)) },
-    ).joinToString(" · ")
-}
-
-/** What the expanded strip adds: where the data comes from, how fresh it is and how often it is refreshed. */
-@Composable
-private fun ServerDetails(state: UiState, server: ServerState, onOpenRequests: (() -> Unit)?, clock: () -> Long) {
-    Column(Modifier.padding(top = 6.dp).widthIn(max = 320.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        state.serverHealth?.let { health ->
-            val source = if (health.simulated) Res.string.status_source_simulated else Res.string.status_source_live
-            StatusLine(
-                stringResource(Res.string.status_source),
-                stringResource(source),
-                if (health.simulated) radarColors.warningText else radarColors.okText,
-            )
-        }
-        StatusLine(
-            stringResource(Res.string.status_updated),
-            state.lastUpdated?.let { rememberAgo(it, clock) } ?: stringResource(Res.string.status_not_yet),
+private fun StatusCount(count: Int, label: String) {
+    Column {
+        Text(
+            "$count",
+            color = radarColors.onOverlay,
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Bold,
+            lineHeight = 20.sp,
         )
-        StatusLine(
-            stringResource(Res.string.status_refresh),
-            stringResource(Res.string.status_refresh_value, state.settings.pollSeconds),
-        )
-        if (server == ServerState.Offline) {
-            Text(
-                stringResource(
-                    if (onOpenRequests != null) Res.string.status_server_hint else Res.string.status_offline_hint,
-                ),
-                color = radarColors.onOverlayMuted,
-                fontSize = 11.sp,
-            )
-        }
-        if (onOpenRequests != null) {
-            StripButton(
-                stringResource(Res.string.status_show_requests),
-                Modifier.padding(top = 2.dp),
-                onClick = onOpenRequests,
-            )
-        }
+        Text(label, color = radarColors.onOverlayMuted, fontSize = 10.sp, lineHeight = 12.sp)
     }
 }
 
@@ -1024,13 +962,13 @@ private fun StripButton(label: String, modifier: Modifier = Modifier, enabled: B
     )
 }
 
-/** The app's view of its server, shown by the status strip's dot and label. */
-private enum class ServerState(val label: StringResource) {
-    Connecting(Res.string.server_state_connecting),
-    Live(Res.string.server_state_live),
+/** The app's view of its server, shown by the status strip's dot. */
+private enum class ServerState {
+    Connecting,
+    Live,
     /** The server answers but cannot refresh its own data; it keeps serving the last data. */
-    Degraded(Res.string.server_state_degraded),
-    Offline(Res.string.server_state_offline);
+    Degraded,
+    Offline;
 
     @Composable
     fun color() = when (this) {
@@ -1047,33 +985,6 @@ private enum class ServerState(val label: StringResource) {
             state.lastUpdated == null -> Connecting
             else -> Live
         }
-    }
-}
-
-/** How long ago [instant] was, to the second ("4 s ago", "2 min 5 s ago"), ticking while shown. */
-@Composable
-private fun rememberAgo(instant: Instant, clock: () -> Long): String {
-    var now by remember { mutableStateOf(Instant.fromEpochMilliseconds(clock())) }
-    LaunchedEffect(instant) {
-        while (true) {
-            now = Instant.fromEpochMilliseconds(clock())
-            delay(1_000)
-        }
-    }
-    val seconds = (now - instant).inWholeSeconds.coerceAtLeast(0)
-    return when {
-        seconds < 60 -> stringResource(Res.string.status_seconds_ago, seconds)
-        seconds < 3_600 -> stringResource(Res.string.status_minutes_seconds_ago, seconds / 60, seconds % 60)
-        else -> stringResource(Res.string.time_hours_minutes_ago, seconds / 3_600, seconds % 3_600 / 60)
-    }
-}
-
-/** A labelled value in the expanded status strip. */
-@Composable
-private fun StatusLine(label: String, value: String, valueColor: Color = radarColors.onOverlay) {
-    Row {
-        Text(label, Modifier.width(64.dp), color = radarColors.onOverlayMuted, fontSize = 11.sp)
-        Text(value, color = valueColor, fontSize = 11.sp)
     }
 }
 

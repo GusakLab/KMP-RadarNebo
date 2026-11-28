@@ -202,34 +202,20 @@
 
     <!-- status -->
     <string name="status_simulated">SIMULATED DATA · not the real situation</string>
-    <string name="status_showing">(showing %1$d)</string>
-    <string name="status_updated_at">updated %1$s</string>
     <string name="status_reconnecting">Reconnecting…</string>
     <string name="status_retrying_in">Retrying in %1$ds</string>
     <string name="status_not_connected">Not connected</string>
     <string name="status_reconnect">Reconnect</string>
 
     <!-- server -->
-    <string name="server_state_connecting">connecting…</string>
-    <string name="server_state_live">server live</string>
-    <string name="server_state_degraded">server up, data may be stale</string>
-    <string name="server_state_offline">no data from the server</string>
 
     <!-- status -->
-    <string name="status_source">Source</string>
-    <string name="status_server_hint">Is the server running? Start it with ./gradlew :mission-control:server:run, or change its address in Settings.</string>
-    <string name="status_show_requests">Show requests</string>
     <string name="status_show_details">Show server details</string>
+    <string name="status_active">active</string>
+    <string name="status_today">today</string>
+    <string name="status_chart_title">Targets per day</string>
+    <string name="status_chart_empty">This server sends no daily counts yet.</string>
     <string name="status_hide_details">Hide server details</string>
-    <string name="status_source_simulated">SIMULATED</string>
-    <string name="status_source_live">LIVE</string>
-    <string name="status_updated">Updated</string>
-    <string name="status_not_yet">not yet</string>
-    <string name="status_seconds_ago">%1$d s ago</string>
-    <string name="status_minutes_seconds_ago">%1$d min %2$d s ago</string>
-    <string name="status_refresh">Refresh</string>
-    <string name="status_refresh_value">every %1$d s, while the app is open</string>
-    <string name="status_offline_hint">Check your internet connection. The app keeps trying.</string>
 
     <!-- error -->
     <string name="error_unauthorized">The server needs a valid access key (401)</string>
@@ -373,14 +359,6 @@
     <plurals name="targets_reports">
         <item quantity="one">%1$d report</item>
         <item quantity="other">%1$d reports</item>
-    </plurals>
-    <plurals name="status_threat_count">
-        <item quantity="one">%1$d threat</item>
-        <item quantity="other">%1$d threats</item>
-    </plurals>
-    <plurals name="status_drone_threat_count">
-        <item quantity="one">%1$d drone threat</item>
-        <item quantity="other">%1$d drone threats</item>
     </plurals>
     <plurals name="map_cinematic_poi_alerts">
         <item quantity="one">%1$d POI ALERT</item>

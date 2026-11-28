@@ -1,6 +1,7 @@
 package com.gusak.lab.radarnebo.data
 
 import com.gusak.lab.radarnebo.tracking.DroneTrack
+import com.gusak.lab.radarnebo.tracking.TargetStatsResponse
 
 /** Active alerts and the server's tracks, as of the latest successful poll. */
 data class AlertsSnapshot(
@@ -15,4 +16,6 @@ data class AlertsSnapshot(
     val health: ServerHealth? = null,
     /** The occupied territory, whose edge is the frontline; empty when not asked for or not fetched yet. */
     val frontline: List<FrontlineArea> = emptyList(),
+    /** Target counts per Kyiv day; null until the server has answered, or from a server without them. */
+    val stats: TargetStatsResponse? = null,
 )

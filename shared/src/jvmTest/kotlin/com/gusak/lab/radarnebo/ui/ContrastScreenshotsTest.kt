@@ -121,9 +121,9 @@ class ContrastScreenshotsTest {
         save("favorite-card")
         scene = Scene()
         settle(holder)
-        // Tapping the status strip expands it into the server details.
-        onNodeWithText("drone threats", substring = true).performClick()
-        save("server-details")
+        // Tapping the status strip unfolds the chart of targets per day.
+        onNodeWithText("active").performClick()
+        save("daily-chart")
         scene = Scene(mapMode = MapMode.Cinematic)
         save("cinematic")
         scene = Scene(dialog = Dialog.Favorites)

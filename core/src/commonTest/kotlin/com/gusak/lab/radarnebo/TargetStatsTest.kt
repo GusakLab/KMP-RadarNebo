@@ -2,6 +2,7 @@ package com.gusak.lab.radarnebo
 
 import com.gusak.lab.radarnebo.data.RadarNeboApi
 import com.gusak.lab.radarnebo.data.ServerEndpoint
+import com.gusak.lab.radarnebo.tracking.DayCount
 import com.gusak.lab.radarnebo.tracking.TargetStatsResponse
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
@@ -33,6 +34,16 @@ class TargetStatsTest {
         val stats = api(HttpStatusCode.OK, body).targetStats(endpoint)
 
         assertEquals(TargetStatsResponse(serverTime = 5, today = 3, yesterday = 12, thisMonth = 240), stats)
+    }
+
+    @Test
+    fun dailyCountsAreReadOldestFirst() = runTest {
+        val body = """{"serverTime":5,"today":3,"yesterday":12,"thisMonth":240,""" +
+            """"days":[{"date":"2026-11-27","count":12},{"date":"2026-11-28","count":3}]}"""
+
+        val stats = api(HttpStatusCode.OK, body).targetStats(endpoint)
+
+        assertEquals(listOf(DayCount("2026-11-27", 12), DayCount("2026-11-28", 3)), stats?.days)
     }
 
     @Test

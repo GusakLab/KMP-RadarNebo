@@ -1,19 +1,17 @@
 package com.gusak.lab.radarnebo.server.api
 
-import kotlin.test.assertNotNull
-import com.gusak.lab.radarnebo.geo.GeoMath
-import com.gusak.lab.radarnebo.geo.GeoPoint
-import com.gusak.lab.radarnebo.tracking.PositionMode
 import com.gusak.lab.radarnebo.data.ActiveAlertsResponse
 import com.gusak.lab.radarnebo.data.FrontlineResponse
 import com.gusak.lab.radarnebo.data.RadarNeboApi
 import com.gusak.lab.radarnebo.data.ThreatLevel
-import com.gusak.lab.radarnebo.server.Archives
-import com.gusak.lab.radarnebo.server.Fixtures
-import com.gusak.lab.radarnebo.server.Fixtures.alert
 import com.gusak.lab.radarnebo.debug.HttpExchange
 import com.gusak.lab.radarnebo.debug.TrafficLog
 import com.gusak.lab.radarnebo.debug.TrafficRecorder
+import com.gusak.lab.radarnebo.geo.GeoMath
+import com.gusak.lab.radarnebo.geo.GeoPoint
+import com.gusak.lab.radarnebo.server.Archives
+import com.gusak.lab.radarnebo.server.Fixtures
+import com.gusak.lab.radarnebo.server.Fixtures.alert
 import com.gusak.lab.radarnebo.server.ServerComponents
 import com.gusak.lab.radarnebo.server.application.AlertsDataSource
 import com.gusak.lab.radarnebo.server.application.FetchResult
@@ -31,6 +29,7 @@ import com.gusak.lab.radarnebo.server.infrastructure.persistence.InMemoryTrackAr
 import com.gusak.lab.radarnebo.server.radarServer
 import com.gusak.lab.radarnebo.tracking.DronePositionsResponse
 import com.gusak.lab.radarnebo.tracking.DroneTracksResponse
+import com.gusak.lab.radarnebo.tracking.PositionMode
 import com.gusak.lab.radarnebo.tracking.TargetStatsResponse
 import io.ktor.client.request.get
 import io.ktor.client.request.header
@@ -54,15 +53,19 @@ import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import java.time.LocalDate
+import java.time.ZoneId
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
+import kotlin.time.toJavaInstant
 
 /** A data source that reports whatever the test sets, like alerts.in.ua would; [failure], when set, instead. */
 private class ScriptedSource(private val clock: () -> Long) : AlertsDataSource {
@@ -418,7 +421,15 @@ class RadarApiTest {
             text(RadarNeboApi.TARGET_STATS_PATH).second,
         )
 
-        assertEquals(TargetStatsResponse(serverTime = now, today = 1, yesterday = 1, thisMonth = 2), stats)
+        assertEquals(1, stats.today)
+        assertEquals(1, stats.yesterday)
+        assertEquals(2, stats.thisMonth)
+        assertEquals(TargetStatsResponse.DAYS, stats.days.size)
+        assertEquals(listOf(0, 1, 1), stats.days.takeLast(3).map { it.count }, "the day before, yesterday, today")
+        assertEquals(
+            LocalDate.ofInstant(Instant.fromEpochMilliseconds(now).toJavaInstant(), ZoneId.of("Europe/Kyiv")).toString(),
+            stats.days.last().date,
+        )
     }
 
     @Test

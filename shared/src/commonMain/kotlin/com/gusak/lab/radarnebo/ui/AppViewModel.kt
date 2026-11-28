@@ -112,6 +112,7 @@ class AppViewModel(
                         serverHealth = update.snapshot.health,
                         nextRetryAt = null,
                         frontline = update.snapshot.frontline,
+                        targetStats = update.snapshot.stats,
                     )
                 }
                 recompute()
@@ -173,6 +174,7 @@ class AppViewModel(
                     lastUpdated = null,
                     nextRetryAt = null,
                     frontline = emptyList(),
+                    targetStats = null,
                 )
             }
             startPolling()

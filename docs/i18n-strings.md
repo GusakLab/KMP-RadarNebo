@@ -214,20 +214,13 @@ drift; the original literal is the reliable anchor. `shared/…/` = `shared/src/
 | `map_cinematic_shot` | shared/…/ui/MapScreen.kt:548 | `` "SHOT ${director.shotIndex + 1}/${director.shotCount} · ${if (state.proximity.isEmpty()) "PATROL" else "${state.proximity.size} POI ALERT(S)"}", `` | SHOT %1$d/%2$d · %3$s | %3$s = map_cinematic_patrol or the map_cinematic_poi_alerts plural. |
 | `map_cinematic_patrol` | shared/…/ui/MapScreen.kt:548 | `` "SHOT ${director.shotIndex + 1}/${director.shotCount} · ${if (state.proximity.isEmpty()) "PATROL" else "${state.proximity.size} POI ALERT(S)"}", `` | PATROL |  |
 | `status_simulated` | shared/…/ui/MapScreen.kt:562 | `` if (state.simulated) append("SIMULATED DATA · not the real situation · ") `` | SIMULATED DATA · not the real situation | Code appends " · " after it; the separator is not part of the resource. |
-| `status_showing` | shared/…/ui/MapScreen.kt:564 | `` if (state.threats.size > state.mapThreats.size) append(" (showing ${state.mapThreats.size})") `` | (showing %1$d) | Code prepends a space. |
-| `status_updated_at` | shared/…/ui/MapScreen.kt:565 | `` state.lastUpdated?.let { append(" · updated ${formatTime(it)}") } `` | updated %1$s | %1$s = HH:mm. |
 | `status_reconnecting` | shared/…/ui/MapScreen.kt:603 | `` trying -> "Reconnecting…" `` | Reconnecting… |  |
 | `status_retrying_in` | shared/…/ui/MapScreen.kt:604 | `` secondsLeft != null -> "Retrying in ${secondsLeft}s" `` | Retrying in %1$ds |  |
 | `status_not_connected` | shared/…/ui/MapScreen.kt:605 | `` else -> "Not connected" `` | Not connected |  |
 | `status_reconnect` | shared/…/ui/MapScreen.kt:612 | `` "Reconnect", `` | Reconnect |  |
-| `server_state_connecting` | shared/…/ui/MapScreen.kt:627 | `` Connecting("connecting…"), `` | connecting… | ServerState.label; the server card capitalises the first letter. |
-| `server_state_live` | shared/…/ui/MapScreen.kt:628 | `` Live("server live"), `` | server live |  |
-| `server_state_degraded` | shared/…/ui/MapScreen.kt:630 | `` Degraded("server up, its data source is failing"), `` | server up, its data source is failing |  |
-| `server_state_offline` | shared/…/ui/MapScreen.kt:631 | `` Offline("no data from the server"); `` | no data from the server |  |
 | `status_address` | shared/…/ui/MapScreen.kt:665 | `` StatusLine("Address", state.settings.serverUrl) `` | Address |  |
 | `status_status` | shared/…/ui/MapScreen.kt:666 | `` StatusLine("Status", server.label.replaceFirstChar { it.uppercase() }) `` | Status |  |
 | `status_last_data` | shared/…/ui/MapScreen.kt:667 | `` state.lastUpdated?.let { StatusLine("Last data", formatClock(it.toEpochMilliseconds())) } `` | Last data |  |
-| `status_source` | shared/…/ui/MapScreen.kt:670 | `` "Source", `` | Source |  |
 | `status_source_simulation` | shared/…/ui/MapScreen.kt:672 | `` health.simulated -> "Simulation (not the real situation)" `` | Simulation (not the real situation) |  |
 | `status_upstream` | shared/…/ui/MapScreen.kt:678 | `` StatusLine("Upstream", "${health.upstreamRequestsLastMinute} of $budget requests in the last minute") `` | Upstream |  |
 | `status_upstream_value` | shared/…/ui/MapScreen.kt:678 | `` StatusLine("Upstream", "${health.upstreamRequestsLastMinute} of $budget requests in the last minute") `` | %1$d of %2$d requests in the last minute |  |
@@ -235,8 +228,6 @@ drift; the original literal is the reliable anchor. `shared/…/` = `shared/src/
 | `status_polled_value` | shared/…/ui/MapScreen.kt:680 | `` if (health.pollIntervalSeconds > 0) StatusLine("Polled", "every ${health.pollIntervalSeconds} s") `` | every %1$d s |  |
 | `status_last_poll` | shared/…/ui/MapScreen.kt:681 | `` health.lastAttemptAt?.let { StatusLine("Last poll", formatClock(it)) } `` | Last poll |  |
 | `status_source_error` | shared/…/ui/MapScreen.kt:682 | `` health.lastError?.let { StatusLine("Source error", it, radarColors.danger) } `` | Source error |  |
-| `status_server_hint` | shared/…/ui/MapScreen.kt:687 | `` "Is the server running? Start it with ./gradlew :mission-control:server:run.", `` | Is the server running? Start it with ./gradlew :mission-control:server:run. |  |
-| `status_show_requests` | shared/…/ui/MapScreen.kt:692 | `` if (onOpenRequests != null) TextButton(onClick = onOpenRequests) { Text("Show requests") } `` | Show requests |  |
 | `error_unauthorized` | core/…/data/RadarNeboApi.kt:80 | `` HttpStatusCode.Unauthorized -> FetchResult.Failure("The server needs a valid access key (401)", backOff = true) `` | The server needs a valid access key (401) | FetchResult.Failure messages (core) end up in UiState.error and are shown in the status strip/card. |
 | `error_rate_limited` | core/…/data/RadarNeboApi.kt:81 | `` HttpStatusCode.TooManyRequests -> FetchResult.Failure("Too many requests, slowing down (429)", backOff = true) `` | Too many requests, slowing down (429) |  |
 | `error_server_starting` | core/…/data/RadarNeboApi.kt:82 | `` HttpStatusCode.ServiceUnavailable -> FetchResult.Failure("The server is starting up, no data yet (503)") `` | The server is starting up, no data yet (503) |  |
@@ -362,8 +353,6 @@ drift; the original literal is the reliable anchor. `shared/…/` = `shared/src/
 | Key | Source (file:line) | Original code | Forms (en) | Notes |
 |---|---|---|---|---|
 | `targets_reports` | shared/…/ui/TargetsPanel.kt:695 | `` private fun reportsLabel(count: Int) = if (count == 1) "1 report" else "$count reports" `` | one: %1$d report<br>other: %1$d reports |  |
-| `status_threat_count` | shared/…/ui/MapScreen.kt:563 | `` append("${state.threats.size} ${if (state.settings.dronesOnly) "drone threats" else "threats"}") `` | one: %1$d threat<br>other: %1$d threats | Status strip; used when "Drones only" is off. |
-| `status_drone_threat_count` | shared/…/ui/MapScreen.kt:563 | `` append("${state.threats.size} ${if (state.settings.dronesOnly) "drone threats" else "threats"}") `` | one: %1$d drone threat<br>other: %1$d drone threats | Status strip; used when "Drones only" is on. |
 | `map_cinematic_poi_alerts` | shared/…/ui/MapScreen.kt:548 | `` "SHOT ${director.shotIndex + 1}/${director.shotCount} · ${if (state.proximity.isEmpty()) "PATROL" else "${state.proximity.size} POI ALERT(S)"}", `` | one: %1$d POI ALERT<br>other: %1$d POI ALERTS | Replaces the "ALERT(S)" hack. |
 | `cinematic_active_threats` | shared/…/ui/map/CinematicDirector.kt:101 | `` subtitle = "${threats.size} active threats", `` | one: %1$d active threat<br>other: %1$d active threats |  |
 | `map_warning_radius_hint_many` | shared/…/ui/MapScreen.kt:783 | `` else -> "You're warned when a threat comes this close to any of your $favoriteCount favorite places." `` | one: You're warned when a threat comes this close to any of your %1$d favorite places.<br>other: You're warned when a threat comes this close to any of your %1$d favorite places. | Only for favoriteCount >= 2 (0 → map_warning_radius_hint_none, 1 → map_warning_radius_hint_one). uk genitive "з ваших N обраних місць" works for every count. |

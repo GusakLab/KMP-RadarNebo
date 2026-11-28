@@ -62,7 +62,6 @@ import com.gusak.lab.radarnebo.tracking.ArrivalPrediction
 import com.gusak.lab.radarnebo.tracking.DroneTrack
 import com.gusak.lab.radarnebo.tracking.InterpolatedPosition
 import com.gusak.lab.radarnebo.tracking.Place
-import com.gusak.lab.radarnebo.tracking.PositionMode
 import com.gusak.lab.radarnebo.tracking.TargetClassifier
 import com.gusak.lab.radarnebo.tracking.TargetKind
 import com.gusak.lab.radarnebo.tracking.TargetProfile
@@ -73,6 +72,73 @@ import com.gusak.lab.radarnebo.tracking.TrackSample
 import com.gusak.lab.radarnebo.ui.map.TargetIcon
 import com.gusak.lab.radarnebo.ui.preview.PreviewData
 import kotlinx.coroutines.delay
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
+import radarnebo.shared.generated.resources.Res
+import radarnebo.shared.generated.resources.coordinates_lat_lon
+import radarnebo.shared.generated.resources.targets_all_hidden
+import radarnebo.shared.generated.resources.targets_altitude_approx
+import radarnebo.shared.generated.resources.targets_at_time
+import radarnebo.shared.generated.resources.targets_back_all
+import radarnebo.shared.generated.resources.targets_badge_active
+import radarnebo.shared.generated.resources.targets_badge_cleared
+import radarnebo.shared.generated.resources.targets_badge_probable
+import radarnebo.shared.generated.resources.targets_badge_reported
+import radarnebo.shared.generated.resources.targets_cleared
+import radarnebo.shared.generated.resources.targets_detail_title
+import radarnebo.shared.generated.resources.targets_disclaimer
+import radarnebo.shared.generated.resources.targets_empty
+import radarnebo.shared.generated.resources.targets_filter
+import radarnebo.shared.generated.resources.targets_filter_active
+import radarnebo.shared.generated.resources.targets_filter_all
+import radarnebo.shared.generated.resources.targets_filter_count
+import radarnebo.shared.generated.resources.targets_filter_kind
+import radarnebo.shared.generated.resources.targets_filter_probable
+import radarnebo.shared.generated.resources.targets_km_ahead
+import radarnebo.shared.generated.resources.targets_label_alerts
+import radarnebo.shared.generated.resources.targets_label_class
+import radarnebo.shared.generated.resources.targets_label_id
+import radarnebo.shared.generated.resources.targets_label_make
+import radarnebo.shared.generated.resources.targets_label_role
+import radarnebo.shared.generated.resources.targets_label_typical_speed
+import radarnebo.shared.generated.resources.targets_latest_report
+import radarnebo.shared.generated.resources.targets_location
+import radarnebo.shared.generated.resources.targets_message
+import radarnebo.shared.generated.resources.targets_model_probable
+import radarnebo.shared.generated.resources.targets_no_settlement
+import radarnebo.shared.generated.resources.targets_not_tracked_yet
+import radarnebo.shared.generated.resources.targets_now
+import radarnebo.shared.generated.resources.targets_predicted_route
+import radarnebo.shared.generated.resources.targets_prediction
+import radarnebo.shared.generated.resources.targets_prediction_detail
+import radarnebo.shared.generated.resources.targets_prediction_eta
+import radarnebo.shared.generated.resources.targets_prediction_favorite
+import radarnebo.shared.generated.resources.targets_probable_note
+import radarnebo.shared.generated.resources.targets_region_wide_position
+import radarnebo.shared.generated.resources.targets_reports
+import radarnebo.shared.generated.resources.targets_row_prediction
+import radarnebo.shared.generated.resources.targets_show_all
+import radarnebo.shared.generated.resources.targets_stat_altitude
+import radarnebo.shared.generated.resources.targets_stat_direction
+import radarnebo.shared.generated.resources.targets_stat_distance_flown
+import radarnebo.shared.generated.resources.targets_stat_reported
+import radarnebo.shared.generated.resources.targets_stat_since
+import radarnebo.shared.generated.resources.targets_stat_speed
+import radarnebo.shared.generated.resources.targets_stat_tracked_for
+import radarnebo.shared.generated.resources.targets_state_active
+import radarnebo.shared.generated.resources.targets_state_cleared
+import radarnebo.shared.generated.resources.targets_summary
+import radarnebo.shared.generated.resources.targets_summary_hidden
+import radarnebo.shared.generated.resources.targets_timeline
+import radarnebo.shared.generated.resources.targets_title
+import radarnebo.shared.generated.resources.targets_track_id
+import radarnebo.shared.generated.resources.unit_heading
+import radarnebo.shared.generated.resources.unit_km
+import radarnebo.shared.generated.resources.unit_minutes
+import radarnebo.shared.generated.resources.unit_minutes_approx
+import radarnebo.shared.generated.resources.unit_motion
+import radarnebo.shared.generated.resources.unit_speed_approx
+import radarnebo.shared.generated.resources.unit_speed_range
 import kotlin.time.Instant
 
 /** Short, stable display name for a track id such as `trk-12`. */
@@ -239,15 +305,34 @@ private fun TargetListHeader(
 ) {
     var filterOpen by remember { mutableStateOf(false) }
     val hidden = counts.hidden
-    val subtitle = "${counts.active} active · ${counts.tracked} tracked" + if (hidden > 0) " · $hidden hidden" else ""
-    PanelHeader("Targets", subtitle, onClose)
+    val subtitle = listOfNotNull(
+        stringResource(Res.string.targets_summary, counts.active, counts.tracked),
+        if (hidden > 0) stringResource(Res.string.targets_summary_hidden, hidden) else null,
+    ).joinToString(" · ")
+    PanelHeader(stringResource(Res.string.targets_title), subtitle, onClose)
     Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        FilterChip(activeOnly, onClick = { onActiveOnlyChange(true) }, label = { Text("Active (${counts.active})") })
-        FilterChip(!activeOnly, onClick = { onActiveOnlyChange(false) }, label = { Text("All (${counts.tracked})") })
+        FilterChip(
+            activeOnly,
+            onClick = { onActiveOnlyChange(true) },
+            label = { Text(stringResource(Res.string.targets_filter_active, counts.active)) },
+        )
+        FilterChip(
+            !activeOnly,
+            onClick = { onActiveOnlyChange(false) },
+            label = { Text(stringResource(Res.string.targets_filter_all, counts.tracked)) },
+        )
         FilterChip(
             filterOpen || filter.filter.isActive,
             onClick = { filterOpen = !filterOpen },
-            label = { Text(if (filter.filter.isActive) "Filter · $hidden" else "Filter") },
+            label = {
+                Text(
+                    if (filter.filter.isActive) {
+                        stringResource(Res.string.targets_filter_count, hidden)
+                    } else {
+                        stringResource(Res.string.targets_filter)
+                    },
+                )
+            },
         )
     }
     if (filterOpen) {
@@ -259,11 +344,7 @@ private fun TargetListHeader(
 @Composable
 private fun EmptyTargetList(everyTargetHidden: Boolean) {
     Text(
-        if (everyTargetHidden) {
-            "Every target here is hidden by the filter."
-        } else {
-            "No drone targets tracked yet. Targets appear when a drone alert is followed by another one nearby."
-        },
+        stringResource(if (everyTargetHidden) Res.string.targets_all_hidden else Res.string.targets_empty),
         Modifier.padding(4.dp),
         style = MaterialTheme.typography.bodyMedium,
     )
@@ -283,7 +364,7 @@ private fun TargetFilterOptions(filter: TargetFilter, profiles: List<TargetProfi
         FilterChip(
             !filter.hideProbable,
             onClick = { onChange(filter.copy(hideProbable = !filter.hideProbable)) },
-            label = { Text("Probable types ($probable)") },
+            label = { Text(stringResource(Res.string.targets_filter_probable, probable)) },
         )
         kinds.forEach { kind ->
             val shown = kind !in filter.hiddenKinds
@@ -294,7 +375,7 @@ private fun TargetFilterOptions(filter: TargetFilter, profiles: List<TargetProfi
                         filter.copy(hiddenKinds = if (shown) filter.hiddenKinds + kind else filter.hiddenKinds - kind),
                     )
                 },
-                label = { Text("${kind.label} (${counts[kind] ?: 0})") },
+                label = { Text(stringResource(Res.string.targets_filter_kind, kind.title(), counts[kind] ?: 0)) },
                 leadingIcon = {
                     TargetIcon(
                         kind = kind,
@@ -306,7 +387,7 @@ private fun TargetFilterOptions(filter: TargetFilter, profiles: List<TargetProfi
             )
         }
         if (filter.isActive) {
-            TextButton(onClick = { onChange(TargetFilter()) }) { Text("Show all") }
+            TextButton(onClick = { onChange(TargetFilter()) }) { Text(stringResource(Res.string.targets_show_all)) }
         }
     }
 }
@@ -347,7 +428,7 @@ private fun TargetRow(
         TargetRowDetails(track, profile, motion)
         prediction?.let {
             Text(
-                "→ ${it.place.name} in ~${it.etaMinutes} min (${it.distanceKm.toInt()} km)",
+                stringResource(Res.string.targets_row_prediction, it.place.name, it.etaMinutes, it.distanceKm.toInt()),
                 style = MaterialTheme.typography.bodySmall,
                 fontWeight = FontWeight.SemiBold,
                 color = radarColors.warningText,
@@ -363,9 +444,14 @@ private fun TargetRow(
 /** The target's model (and whether it is only probable), how it moves and how many reports it has. */
 @Composable
 private fun TargetRowDetails(track: DroneTrack, profile: TargetProfile, motion: InterpolatedPosition?) {
-    val model = profile.model + if (profile.source == TargetProfile.Source.Probable) " (probable)" else ""
+    val model = if (profile.source == TargetProfile.Source.Probable) {
+        stringResource(Res.string.targets_model_probable, profile.modelTitle())
+    } else {
+        profile.modelTitle()
+    }
+    val reports = pluralStringResource(Res.plurals.targets_reports, track.samples.size, track.samples.size)
     Text(
-        listOfNotNull(model, motionLabel(motion), reportsLabel(track.samples.size)).joinToString(" · "),
+        listOfNotNull(model, motionLabel(motion), reports).joinToString(" · "),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -416,23 +502,18 @@ private fun TargetDetail(
                 profile = profile,
                 level = track.level,
                 headingDeg = (position?.headingDeg ?: 270.0).toFloat(),
-                id = "${targetName(track.id)} · track ${track.id}",
+                id = stringResource(Res.string.targets_track_id, targetName(track.id), track.id),
                 alertIds = track.markerIds.map { it.substringBefore(':') }.distinct(),
             )
         }
         item { TargetStats(track, profile, position, now) }
         item { PredictionCard(prediction, active = track.active) }
         if (route.isNotEmpty()) {
-            item { SectionTitle("Predicted route") }
+            item { SectionTitle(stringResource(Res.string.targets_predicted_route)) }
             items(route.size) { index -> RouteStopRow(index, route[index], now) }
         }
         timeline(track, position, time)
-        item {
-            Footnote(
-                "Positions are inferred from area alerts, not radar. Predictions assume the target keeps its current " +
-                    "heading and speed.",
-            )
-        }
+        item { Footnote(stringResource(Res.string.targets_disclaimer)) }
     }
 }
 
@@ -440,14 +521,14 @@ private fun TargetDetail(
 @Composable
 private fun TargetDetailHeader(track: DroneTrack, onBack: () -> Unit, onClose: () -> Unit) {
     PanelHeader(
-        title = "Target ${targetName(track.id)}",
+        title = stringResource(Res.string.targets_detail_title, targetName(track.id)),
         subtitle = listOfNotNull(
             track.oblastUid?.let { Regions.oblast(it)?.nameEn },
-            "${track.level.name} level",
-            if (track.active) "active" else "cleared",
+            track.level.fullTitle(),
+            stringResource(if (track.active) Res.string.targets_state_active else Res.string.targets_state_cleared),
         ).joinToString(" · "),
         onClose = onClose,
-        leading = { TextButton(onClick = onBack) { Text("‹ All targets") } },
+        leading = { BackToListButton(onBack) },
     )
 }
 
@@ -459,19 +540,36 @@ private fun TargetStats(track: DroneTrack, profile: TargetProfile, position: Int
     val flownKm = TrackMetrics.distanceFlownKm(track, position)
     Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Stat("Speed", position?.speedKmh?.let { "~${it.toInt()} km/h" } ?: "–", Modifier.weight(1f))
             Stat(
-                "Direction",
-                position?.headingDeg?.let { "${compass(it)} · ${it.toInt()}°" } ?: "–",
+                stringResource(Res.string.targets_stat_speed),
+                position?.speedKmh?.let { stringResource(Res.string.unit_speed_approx, it.toInt()) } ?: "–",
+                Modifier.weight(1f),
+            )
+            Stat(
+                stringResource(Res.string.targets_stat_direction),
+                position?.headingDeg?.let { stringResource(Res.string.unit_heading, compassTitle(it), it.toInt()) }
+                    ?: "–",
                 Modifier.weight(1f),
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Stat("Distance flown", "${flownKm.toInt()} km", Modifier.weight(1f))
-            Stat("Tracked for", "$trackedMinutes min", Modifier.weight(1f))
+            Stat(
+                stringResource(Res.string.targets_stat_distance_flown),
+                stringResource(Res.string.unit_km, flownKm.toInt()),
+                Modifier.weight(1f),
+            )
+            Stat(
+                stringResource(Res.string.targets_stat_tracked_for),
+                stringResource(Res.string.unit_minutes, trackedMinutes),
+                Modifier.weight(1f),
+            )
         }
         profile.kind.typicalAltitudeM?.let { altitude ->
-            Stat("Altitude (typical for its class)", "~${formatAltitude(altitude)}", Modifier.fillMaxWidth())
+            Stat(
+                stringResource(Res.string.targets_stat_altitude),
+                stringResource(Res.string.targets_altitude_approx, formatAltitude(altitude)),
+                Modifier.fillMaxWidth(),
+            )
         }
     }
 }
@@ -494,27 +592,33 @@ private fun PredictionCard(prediction: ArrivalPrediction?, active: Boolean) {
             .padding(12.dp),
     ) {
         Text(
-            "Prediction",
+            stringResource(Res.string.targets_prediction),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (prediction != null) {
             Text(
-                "${prediction.place.name} in ~${prediction.etaMinutes} min",
+                stringResource(Res.string.targets_prediction_eta, prediction.place.name, prediction.etaMinutes),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
             )
             Text(
-                "${prediction.distanceKm.toInt()} km ahead at ~${prediction.speedKmh.toInt()} km/h" +
-                    if (prediction.place.isFavorite) " · one of your favorites" else "",
+                listOfNotNull(
+                    stringResource(
+                        Res.string.targets_prediction_detail,
+                        prediction.distanceKm.toInt(),
+                        prediction.speedKmh.toInt(),
+                    ),
+                    if (prediction.place.isFavorite) stringResource(Res.string.targets_prediction_favorite) else null,
+                ).joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall,
             )
         } else {
             Text(
                 if (active) {
-                    "No settlement within ${TrackPredictor.DEFAULT_RANGE_KM.toInt()} km on its current heading"
+                    stringResource(Res.string.targets_no_settlement, TrackPredictor.DEFAULT_RANGE_KM.toInt())
                 } else {
-                    "Target cleared"
+                    stringResource(Res.string.targets_cleared)
                 },
                 style = MaterialTheme.typography.bodyMedium,
             )
@@ -524,7 +628,7 @@ private fun PredictionCard(prediction: ArrivalPrediction?, active: Boolean) {
 
 /** The track's timeline, newest first: where it is estimated now (while active), then every report. */
 private fun LazyListScope.timeline(track: DroneTrack, position: InterpolatedPosition?, time: PanelTime) {
-    item { SectionTitle("Timeline") }
+    item { SectionTitle(stringResource(Res.string.targets_timeline)) }
     if (track.active && position != null) {
         item { EstimatedNowRow(position, time.now) }
     }
@@ -538,6 +642,11 @@ private fun LazyListScope.timeline(track: DroneTrack, position: InterpolatedPosi
             localNow = time.local,
         )
     }
+}
+
+@Composable
+private fun BackToListButton(onBack: () -> Unit) {
+    TextButton(onClick = onBack) { Text(stringResource(Res.string.targets_back_all)) }
 }
 
 @Composable
@@ -567,9 +676,13 @@ private fun ThreatDetail(marker: ThreatMarker, time: PanelTime, onBack: () -> Un
         header = {
             PanelHeader(
                 title = marker.title,
-                subtitle = listOf(marker.type.label, "${marker.level.name} level", "active").joinToString(" · "),
+                subtitle = listOf(
+                    marker.type.title(),
+                    marker.level.fullTitle(),
+                    stringResource(Res.string.targets_state_active),
+                ).joinToString(" · "),
                 onClose = onClose,
-                leading = { TextButton(onClick = onBack) { Text("‹ All targets") } },
+                leading = { BackToListButton(onBack) },
             )
         },
         contentPadding = PaddingValues(bottom = 16.dp),
@@ -588,18 +701,26 @@ private fun ThreatDetail(marker: ThreatMarker, time: PanelTime, onBack: () -> Un
                 Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Stat("Since", marker.startedAt?.let(::formatTime) ?: "–", Modifier.weight(1f))
-                Stat("Reported", marker.startedAt?.let { formatAgo(it, time.local) } ?: "–", Modifier.weight(1f))
+                Stat(
+                    stringResource(Res.string.targets_stat_since),
+                    marker.startedAt?.let(::formatTime) ?: "–",
+                    Modifier.weight(1f),
+                )
+                Stat(
+                    stringResource(Res.string.targets_stat_reported),
+                    marker.startedAt?.let { formatAgo(it, time.local) } ?: "–",
+                    Modifier.weight(1f),
+                )
             }
         }
         item { ThreatLocationCard(marker) }
         marker.message?.let { message ->
             item {
-                SectionTitle("Message")
+                SectionTitle(stringResource(Res.string.targets_message))
                 Text(message, Modifier.padding(horizontal = 16.dp), style = MaterialTheme.typography.bodyMedium)
             }
         }
-        item { Footnote("Not tracked yet: a target gets a path and predictions once another alert follows nearby.") }
+        item { Footnote(stringResource(Res.string.targets_not_tracked_yet)) }
     }
 }
 
@@ -614,13 +735,13 @@ private fun ThreatLocationCard(marker: ThreatMarker) {
             .padding(12.dp),
     ) {
         Text(
-            "Location",
+            stringResource(Res.string.targets_location),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(marker.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
         Text(
-            listOf(marker.oblastName, marker.locationType).distinct().joinToString(" · "),
+            listOf(marker.oblastName, locationTypeTitle(marker.locationType)).distinct().joinToString(" · "),
             style = MaterialTheme.typography.bodySmall,
         )
         Text(
@@ -629,7 +750,10 @@ private fun ThreatLocationCard(marker: ThreatMarker) {
             fontFamily = FontFamily.Monospace,
         )
         if (marker.isRegionWide) {
-            Text("Region-wide: position shown at the oblast center", style = MaterialTheme.typography.labelSmall)
+            Text(
+                stringResource(Res.string.targets_region_wide_position),
+                style = MaterialTheme.typography.labelSmall,
+            )
         }
     }
 }
@@ -642,13 +766,12 @@ private fun EstimatedNowRow(position: InterpolatedPosition, now: Long) {
         drawLineBelow = true,
         drawLineAbove = false,
     ) {
-        Text("Now · ${formatTime(Instant.fromEpochMilliseconds(now))}", fontWeight = FontWeight.SemiBold)
         Text(
-            when (position.mode) {
-                PositionMode.Interpolated -> "Estimated between reports"
-                PositionMode.Extrapolated -> "Estimated past the last report"
-                PositionMode.Held -> "At the last reported area"
-            },
+            stringResource(Res.string.targets_now, formatTime(Instant.fromEpochMilliseconds(now))),
+            fontWeight = FontWeight.SemiBold,
+        )
+        Text(
+            stringResource(position.mode.titleRes),
             style = MaterialTheme.typography.bodySmall,
         )
         Text(
@@ -684,7 +807,7 @@ private fun TimelineRow(
             if (isLatest) {
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    "latest report",
+                    stringResource(Res.string.targets_latest_report),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.primary,
                 )
@@ -748,7 +871,7 @@ private fun Stat(label: String, value: String, modifier: Modifier) {
 private fun StatusTag(active: Boolean) {
     val color = if (active) radarColors.dangerText else MaterialTheme.colorScheme.onSurfaceVariant
     Text(
-        if (active) "ACTIVE" else "CLEARED",
+        stringResource(if (active) Res.string.targets_badge_active else Res.string.targets_badge_cleared),
         Modifier
             .background(color.copy(alpha = STATUS_TINT), RoundedCornerShape(4.dp))
             .padding(horizontal = 6.dp, vertical = 1.dp),
@@ -787,15 +910,22 @@ private fun ProfileCard(
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             ProfileTitle(profile)
-            LabelValue("Class", profile.kind.label)
-            LabelValue("Make", profile.make)
-            LabelValue("Role", profile.role)
-            profile.cruiseSpeedKmh?.let { LabelValue("Typical speed", "${it.first}–${it.last} km/h") }
-            id?.let { LabelValue("ID", it) }
-            if (alertIds.isNotEmpty()) LabelValue("Alerts", alertIds.joinToString(", ") { "#$it" })
+            LabelValue(stringResource(Res.string.targets_label_class), profile.kind.title())
+            LabelValue(stringResource(Res.string.targets_label_make), profile.makeTitle())
+            LabelValue(stringResource(Res.string.targets_label_role), profile.roleTitle())
+            profile.cruiseSpeedKmh?.let {
+                LabelValue(
+                    stringResource(Res.string.targets_label_typical_speed),
+                    stringResource(Res.string.unit_speed_range, it.first, it.last),
+                )
+            }
+            id?.let { LabelValue(stringResource(Res.string.targets_label_id), it) }
+            if (alertIds.isNotEmpty()) {
+                LabelValue(stringResource(Res.string.targets_label_alerts), alertIds.joinToString(", ") { "#$it" })
+            }
             if (profile.source == TargetProfile.Source.Probable) {
                 Text(
-                    "alerts.in.ua doesn't identify models; inferred from the threat class and speed.",
+                    stringResource(Res.string.targets_probable_note),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -809,7 +939,7 @@ private fun ProfileCard(
 private fun ProfileTitle(profile: TargetProfile) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
-            profile.model,
+            profile.modelTitle(),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.weight(1f, fill = false),
@@ -817,7 +947,7 @@ private fun ProfileTitle(profile: TargetProfile) {
         Spacer(Modifier.width(8.dp))
         val reported = profile.source == TargetProfile.Source.Reported
         Text(
-            if (reported) "REPORTED" else "PROBABLE",
+            stringResource(if (reported) Res.string.targets_badge_reported else Res.string.targets_badge_probable),
             Modifier
                 .background(
                     (if (reported) radarColors.ok else radarColors.warning).copy(alpha = STATUS_TINT),
@@ -859,15 +989,22 @@ private fun RouteStopRow(index: Int, stop: ArrivalPrediction, now: Long) {
                 fontWeight = FontWeight.SemiBold,
             )
             Text(
-                "${stop.distanceKm.toInt()} km ahead",
+                stringResource(Res.string.targets_km_ahead, stop.distanceKm.toInt()),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         Column(horizontalAlignment = Alignment.End) {
-            Text("~${stop.etaMinutes} min", fontWeight = FontWeight.Bold, color = radarColors.warningText)
             Text(
-                "at " + formatTime(Instant.fromEpochMilliseconds(now + stop.etaMinutes * 60_000L)),
+                stringResource(Res.string.unit_minutes_approx, stop.etaMinutes),
+                fontWeight = FontWeight.Bold,
+                color = radarColors.warningText,
+            )
+            Text(
+                stringResource(
+                    Res.string.targets_at_time,
+                    formatTime(Instant.fromEpochMilliseconds(now + stop.etaMinutes * 60_000L)),
+                ),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -878,18 +1015,21 @@ private fun RouteStopRow(index: Int, stop: ArrivalPrediction, now: Long) {
 private fun locationLabel(sample: TrackSample): String =
     listOfNotNull(sample.title, sample.oblastUid?.let { Regions.oblast(it)?.nameEn }).distinct().joinToString(" · ")
 
+@Composable
 private fun motionLabel(position: InterpolatedPosition?): String? {
-    val speed = position?.speedKmh ?: return null
-    val heading = position.headingDeg?.let { " ${compass(it)}" } ?: ""
-    return "~${speed.toInt()} km/h$heading"
+    val speed = position?.speedKmh?.toInt() ?: return null
+    val heading = position.headingDeg ?: return stringResource(Res.string.unit_speed_approx, speed)
+    return stringResource(Res.string.unit_motion, speed, compassTitle(heading))
 }
 
-private fun reportsLabel(count: Int) = if (count == 1) "1 report" else "$count reports"
+@Composable
+private fun coordinates(lat: Double, lon: Double): String =
+    stringResource(Res.string.coordinates_lat_lon, formatCoord(lat), formatCoord(lon))
 
-private fun coordinates(lat: Double, lon: Double) = "${formatCoord(lat)}° N, ${formatCoord(lon)}° E"
+/** Which of the eight compass points [deg] is closest to, counting clockwise from 0 for north to 7 for north-west. */
+internal fun compassPoint(deg: Double): Int = (((deg % 360) + 382.5) / 45).toInt() % 8
 
-internal fun compass(deg: Double): String =
-    listOf("N", "NE", "E", "SE", "S", "SW", "W", "NW")[(((deg % 360) + 382.5) / 45).toInt() % 8]
+internal fun compass(deg: Double): String = listOf("N", "NE", "E", "SE", "S", "SW", "W", "NW")[compassPoint(deg)]
 
 @Composable
 private fun PreviewPanel(selectedTrackId: String?, dronesOnly: Boolean = true, theme: ThemeMode = ThemeMode.Dark) {

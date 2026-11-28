@@ -109,6 +109,7 @@
     <string name="profile_ballistic_missile_make">рф; KN-23 постачає КНДР</string>
     <string name="profile_ballistic_missile_role">Балістична ракета малої дальності, від пуску до удару — лічені хвилини</string>
     <string name="profile_kinzhal_role">Аеробалістична ракета повітряного базування, носій — МіГ-31К</string>
+    <string name="profile_guided_bomb_model">КАБ / ФАБ з модулем УМПК</string>
     <string name="profile_guided_bomb_role">Планувальна бомба, яку скидають з літака за 40–70 км від цілі</string>
     <string name="profile_tactical_aircraft_role">Винищувачі-бомбардувальники, що запускають КАБи та ракети поблизу фронту</string>
     <string name="profile_strategic_bomber_role">Далекі бомбардувальники — носії крилатих ракет Х-101 та Х-22</string>
@@ -281,8 +282,8 @@
 
     <!-- targets -->
     <string name="targets_title">Цілі</string>
-    <string name="targets_summary">%1$d активних · %2$d відстежується</string>
-    <string name="targets_summary_hidden">%1$d приховано</string>
+    <string name="targets_summary">активних: %1$d · відстежується: %2$d</string>
+    <string name="targets_summary_hidden">приховано: %1$d</string>
     <string name="targets_filter_active">Активні (%1$d)</string>
     <string name="targets_filter_all">Усі (%1$d)</string>
     <string name="targets_filter">Фільтр</string>

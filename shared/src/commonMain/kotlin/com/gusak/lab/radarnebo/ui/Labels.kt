@@ -3,10 +3,21 @@ package com.gusak.lab.radarnebo.ui
 import androidx.compose.runtime.Composable
 import com.gusak.lab.radarnebo.data.ThreatLevel
 import com.gusak.lab.radarnebo.data.ThreatType
+import com.gusak.lab.radarnebo.tracking.PositionMode
+import com.gusak.lab.radarnebo.tracking.TargetClassifier
 import com.gusak.lab.radarnebo.tracking.TargetKind
+import com.gusak.lab.radarnebo.tracking.TargetProfile
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import radarnebo.shared.generated.resources.Res
+import radarnebo.shared.generated.resources.compass_e
+import radarnebo.shared.generated.resources.compass_n
+import radarnebo.shared.generated.resources.compass_ne
+import radarnebo.shared.generated.resources.compass_nw
+import radarnebo.shared.generated.resources.compass_s
+import radarnebo.shared.generated.resources.compass_se
+import radarnebo.shared.generated.resources.compass_sw
+import radarnebo.shared.generated.resources.compass_w
 import radarnebo.shared.generated.resources.kind_aeroballistic_missile
 import radarnebo.shared.generated.resources.kind_air_defense
 import radarnebo.shared.generated.resources.kind_attack_drone
@@ -23,6 +34,34 @@ import radarnebo.shared.generated.resources.level_red
 import radarnebo.shared.generated.resources.level_red_full
 import radarnebo.shared.generated.resources.level_yellow
 import radarnebo.shared.generated.resources.level_yellow_full
+import radarnebo.shared.generated.resources.location_type_city
+import radarnebo.shared.generated.resources.location_type_hromada
+import radarnebo.shared.generated.resources.location_type_oblast
+import radarnebo.shared.generated.resources.location_type_raion
+import radarnebo.shared.generated.resources.profile_air_defense_make
+import radarnebo.shared.generated.resources.profile_air_defense_role
+import radarnebo.shared.generated.resources.profile_ballistic_missile_make
+import radarnebo.shared.generated.resources.profile_ballistic_missile_role
+import radarnebo.shared.generated.resources.profile_cruise_missile_make
+import radarnebo.shared.generated.resources.profile_cruise_missile_role
+import radarnebo.shared.generated.resources.profile_gerbera_role
+import radarnebo.shared.generated.resources.profile_guided_bomb_model
+import radarnebo.shared.generated.resources.profile_guided_bomb_role
+import radarnebo.shared.generated.resources.profile_jet_shahed_make
+import radarnebo.shared.generated.resources.profile_jet_shahed_role
+import radarnebo.shared.generated.resources.profile_kinzhal_role
+import radarnebo.shared.generated.resources.profile_make_russia
+import radarnebo.shared.generated.resources.profile_mig31k_role
+import radarnebo.shared.generated.resources.profile_missile_unreported
+import radarnebo.shared.generated.resources.profile_recon_drone_role
+import radarnebo.shared.generated.resources.profile_shahed_make
+import radarnebo.shared.generated.resources.profile_shahed_role
+import radarnebo.shared.generated.resources.profile_strategic_bomber_role
+import radarnebo.shared.generated.resources.profile_tactical_aircraft_role
+import radarnebo.shared.generated.resources.profile_unknown_role
+import radarnebo.shared.generated.resources.targets_position_extrapolated
+import radarnebo.shared.generated.resources.targets_position_held
+import radarnebo.shared.generated.resources.targets_position_interpolated
 import radarnebo.shared.generated.resources.threat_air_defense
 import radarnebo.shared.generated.resources.threat_ballistic_missiles
 import radarnebo.shared.generated.resources.threat_cruise_missiles
@@ -93,3 +132,96 @@ internal fun ThreatLevel.title(): String = stringResource(titleRes)
 
 @Composable
 internal fun ThreatLevel.fullTitle(): String = stringResource(fullTitleRes)
+
+/** How a target's current position was worked out. */
+internal val PositionMode.titleRes: StringResource
+    get() = when (this) {
+        PositionMode.Interpolated -> Res.string.targets_position_interpolated
+        PositionMode.Extrapolated -> Res.string.targets_position_extrapolated
+        PositionMode.Held -> Res.string.targets_position_held
+    }
+
+private val compassPoints = listOf(
+    Res.string.compass_n,
+    Res.string.compass_ne,
+    Res.string.compass_e,
+    Res.string.compass_se,
+    Res.string.compass_s,
+    Res.string.compass_sw,
+    Res.string.compass_w,
+    Res.string.compass_nw,
+)
+
+/** "N", "NE", ...: the eight-point compass direction a heading of [deg] degrees points to. */
+@Composable
+internal fun compassTitle(deg: Double): String = stringResource(compassPoints[compassPoint(deg)])
+
+/** "oblast", "raion", "city", "hromada"; an alert's other location types show as they come. */
+@Composable
+internal fun locationTypeTitle(locationType: String): String {
+    val res = when (locationType) {
+        "oblast" -> Res.string.location_type_oblast
+        "raion" -> Res.string.location_type_raion
+        "city" -> Res.string.location_type_city
+        "hromada" -> Res.string.location_type_hromada
+        else -> return locationType
+    }
+    return stringResource(res)
+}
+
+// Core has one profile per TargetKind, so the kind identifies the profile's make and role. Model names stay as
+// they are, apart from those that are descriptions rather than names.
+
+/** The profile's model: a name such as "Shahed-136 / Geran-2", or a description where there is no name. */
+@Composable
+internal fun TargetProfile.modelTitle(): String = when {
+    kind == TargetKind.AirDefense -> stringResource(Res.string.threat_air_defense)
+    kind == TargetKind.Unknown -> stringResource(Res.string.threat_unknown)
+    kind == TargetKind.GuidedBomb -> stringResource(Res.string.profile_guided_bomb_model)
+    // A missile alert that names no type borrows the cruise missile profile under another model.
+    kind == TargetKind.CruiseMissile && model != TargetClassifier.all.first { it.kind == kind }.model ->
+        stringResource(Res.string.profile_missile_unreported)
+    else -> model
+}
+
+/** Who makes the profile's model; null for an unknown threat, whose maker core shows as a dash. */
+private val TargetProfile.makeRes: StringResource?
+    get() = when (kind) {
+        TargetKind.AttackDrone -> Res.string.profile_shahed_make
+        TargetKind.JetDrone -> Res.string.profile_jet_shahed_make
+        TargetKind.CruiseMissile -> Res.string.profile_cruise_missile_make
+        TargetKind.BallisticMissile -> Res.string.profile_ballistic_missile_make
+        TargetKind.AirDefense -> Res.string.profile_air_defense_make
+        TargetKind.DecoyDrone,
+        TargetKind.ReconDrone,
+        TargetKind.AeroballisticMissile,
+        TargetKind.GuidedBomb,
+        TargetKind.TacticalAircraft,
+        TargetKind.StrategicBomber,
+        TargetKind.MiG31K,
+        -> Res.string.profile_make_russia
+        TargetKind.Unknown -> null
+    }
+
+private val TargetProfile.roleRes: StringResource
+    get() = when (kind) {
+        TargetKind.AttackDrone -> Res.string.profile_shahed_role
+        TargetKind.JetDrone -> Res.string.profile_jet_shahed_role
+        TargetKind.DecoyDrone -> Res.string.profile_gerbera_role
+        TargetKind.ReconDrone -> Res.string.profile_recon_drone_role
+        TargetKind.CruiseMissile -> Res.string.profile_cruise_missile_role
+        TargetKind.BallisticMissile -> Res.string.profile_ballistic_missile_role
+        TargetKind.AeroballisticMissile -> Res.string.profile_kinzhal_role
+        TargetKind.GuidedBomb -> Res.string.profile_guided_bomb_role
+        TargetKind.TacticalAircraft -> Res.string.profile_tactical_aircraft_role
+        TargetKind.StrategicBomber -> Res.string.profile_strategic_bomber_role
+        TargetKind.MiG31K -> Res.string.profile_mig31k_role
+        TargetKind.AirDefense -> Res.string.profile_air_defense_role
+        TargetKind.Unknown -> Res.string.profile_unknown_role
+    }
+
+@Composable
+internal fun TargetProfile.makeTitle(): String = makeRes?.let { stringResource(it) } ?: make
+
+@Composable
+internal fun TargetProfile.roleTitle(): String = stringResource(roleRes)

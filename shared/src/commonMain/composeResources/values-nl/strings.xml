@@ -109,6 +109,7 @@
     <string name="profile_ballistic_missile_make">Rusland; KN-23 geleverd door Noord-Korea</string>
     <string name="profile_ballistic_missile_role">Ballistische korteafstandsraket, minuten van lancering tot inslag</string>
     <string name="profile_kinzhal_role">Vanuit de lucht gelanceerde aeroballistische raket, gedragen door de MiG-31K</string>
+    <string name="profile_guided_bomb_model">KAB / FAB met UMPK-kit</string>
     <string name="profile_guided_bomb_role">Glijbom die op 40–70 km van het doel door een vliegtuig wordt afgeworpen</string>
     <string name="profile_tactical_aircraft_role">Jachtbommenwerpers die nabij het front geleide bommen en raketten afvuren</string>
     <string name="profile_strategic_bomber_role">Langeafstandsbommenwerpers die Kh-101- en Kh-22-kruisraketten lanceren</string>
@@ -302,7 +303,7 @@
     <string name="targets_stat_speed">Snelheid</string>
     <string name="targets_stat_direction">Richting</string>
     <string name="targets_stat_distance_flown">Afgelegde afstand</string>
-    <string name="targets_stat_tracked_for">Gevolgd sinds</string>
+    <string name="targets_stat_tracked_for">Volgduur</string>
     <string name="targets_stat_altitude">Hoogte (typisch voor de klasse)</string>
     <string name="targets_altitude_approx">~%1$s</string>
     <string name="targets_prediction">Voorspelling</string>

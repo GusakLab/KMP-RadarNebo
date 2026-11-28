@@ -78,9 +78,9 @@
 
     <!-- location -->
     <string name="location_type_oblast">oblast</string>
-    <string name="location_type_raion">district</string>
+    <string name="location_type_raion">raion</string>
     <string name="location_type_city">city</string>
-    <string name="location_type_hromada">community</string>
+    <string name="location_type_hromada">hromada</string>
 
     <!-- kind -->
     <string name="kind_attack_drone">Attack drone</string>
@@ -109,6 +109,7 @@
     <string name="profile_ballistic_missile_make">Russia; KN-23 supplied by North Korea</string>
     <string name="profile_ballistic_missile_role">Short-range ballistic missile, minutes from launch to impact</string>
     <string name="profile_kinzhal_role">Air-launched aeroballistic missile carried by the MiG-31K</string>
+    <string name="profile_guided_bomb_model">KAB / FAB with UMPK kit</string>
     <string name="profile_guided_bomb_role">Glide bomb released by aircraft 40–70 km from its target</string>
     <string name="profile_tactical_aircraft_role">Fighter-bombers launching guided bombs and missiles near the front</string>
     <string name="profile_strategic_bomber_role">Long-range bombers that launch Kh-101 and Kh-22 cruise missiles</string>

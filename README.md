@@ -55,6 +55,14 @@ From a terminal:
 - iOS app: open the [/app/ios](./app/ios) directory in Xcode and run it from there. Release builds report usage and
   crashes to Firebase when `app/ios/iosApp/GoogleService-Info.plist` (gitignored) is present:
   `firebase apps:sdkconfig IOS 1:777875297807:ios:bde01143a62d345466757a --project mission-control-nebo --out app/ios/iosApp/GoogleService-Info.plist`.
+- iOS home screen widget: it ships in the iOS app; add it from the home screen's widget gallery. It is Swift
+  ([`app/ios/RadarNeboWidget`](./app/ios/RadarNeboWidget)) and reads the server's `/v1` API itself, with the server
+  and key from `client.properties` (`ios.*`, else the plain entries). Its tests run on the Mac:
+  `xcodebuild test -project app/ios/iosApp.xcodeproj -scheme RadarNeboWidget -destination platform=macOS`. Its map
+  comes from `python3 -I tools/make-widget-map.py`; run it again when the oblast outlines or names change.
+- macOS desktop widget: `./gradlew :app:desktop:runDistributable -PmacWidget` builds the same widget for macOS with
+  Xcode and puts it in the desktop app's bundle; `packageDmg -PmacWidget` packages it. Add it with Edit Widgets on the
+  desktop. The Mac App Store package doesn't carry it yet.
 - Server: CI, the Oracle Cloud deploy and the server's environment variables are in [Server deployment](./docs/deployment.md).
 
 ---

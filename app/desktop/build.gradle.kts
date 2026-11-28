@@ -1,4 +1,5 @@
 import com.gusak.lab.radarnebo.buildlogic.launchAs
+import javax.inject.Inject
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
@@ -72,6 +73,14 @@ tasks.test {
 // Without -PmacAppStore nothing changes.
 val macAppStore = providers.gradleProperty("macAppStore").isPresent
 
+// The desktop widget in the app bundle: ./gradlew :app:desktop:runDistributable -PmacWidget, or packageDmg. It is built
+// from app/ios with Xcode, so only on macOS. The Mac App Store package can't take it yet: there the widget needs its
+// own App ID and provisioning profile.
+val macWidget = providers.gradleProperty("macWidget").isPresent
+require(!(macWidget && macAppStore)) { "-PmacWidget doesn't work with -PmacAppStore yet" }
+
+val appVersion: String = providers.gradleProperty("appVersion").getOrElse("1.0.0")
+
 compose.desktop {
     application {
         mainClass = "com.gusak.lab.radarnebo.desktop.MainKt"
@@ -84,7 +93,7 @@ compose.desktop {
             targetFormats(TargetFormat.Dmg, TargetFormat.Pkg, TargetFormat.Msi, TargetFormat.Deb)
             packageName = "RadarNebo"
             // The Linux release workflow passes the tag's version: -PappVersion=1.2.3 for tag v1.2.3.
-            packageVersion = providers.gradleProperty("appVersion").getOrElse("1.0.0")
+            packageVersion = appVersion
             // The packaged app ships a trimmed JDK. `suggestRuntimeModules` finds the first three; logback needs
             // java.naming (loaded reflectively, so not detected) and HTTPS tile servers need jdk.crypto.ec.
             modules("java.instrument", "java.management", "jdk.unsupported", "java.naming", "jdk.crypto.ec")
@@ -119,6 +128,88 @@ compose.desktop {
             linux { iconFile.set(project.file("icons/radarnebo.png")) }
         }
     }
+}
+
+/**
+ * Builds the macOS widget extension from app/ios with xcodebuild and puts it in [appBundle], the distributable, which
+ * it changes in place. The bundle's signature covers what it holds, so the bundle is signed again as Compose signs it
+ * without a signing identity: ad hoc, with the entitlements it had.
+ */
+abstract class EmbedMacWidget : DefaultTask() {
+    @get:Internal
+    abstract val xcodeProject: DirectoryProperty
+
+    @get:Input
+    abstract val version: Property<String>
+
+    @get:Internal
+    abstract val appBundle: DirectoryProperty
+
+    @get:Internal
+    abstract val derivedData: DirectoryProperty
+
+    @get:Inject
+    abstract val exec: ExecOperations
+
+    @TaskAction
+    fun embed() {
+        exec.exec {
+            commandLine(
+                "xcodebuild", "-quiet",
+                "-project", xcodeProject.get().asFile.path,
+                "-scheme", "RadarNeboWidget",
+                "-configuration", "Release",
+                "-destination", "generic/platform=macOS",
+                "-derivedDataPath", derivedData.get().asFile.path,
+                "MARKETING_VERSION=${version.get()}",
+                "CODE_SIGN_IDENTITY=-", "CODE_SIGN_STYLE=Manual", "DEVELOPMENT_TEAM=",
+                // No debugger entitlement in a bundle that may be packaged.
+                "CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO",
+                "build",
+            )
+        }
+        val built = derivedData.get().dir("Build/Products/Release/$WIDGET").asFile
+        val app = appBundle.get().asFile
+        val widget = app.resolve("Contents/PlugIns/$WIDGET")
+        widget.deleteRecursively()
+        // ditto copies a bundle as it is, symlinks and signature included.
+        exec.exec { commandLine("ditto", built.path, widget.path) }
+        signAgain(app)
+    }
+
+    /** Compose signs the bundle only on Apple silicon; an unsigned one stays unsigned. */
+    private fun signAgain(app: File) {
+        val entitlements = temporaryDir.resolve("entitlements.plist")
+        val signed = exec.exec {
+            commandLine("codesign", "--display", "--entitlements", entitlements.path, "--xml", app.path)
+            isIgnoreExitValue = true
+        }
+        if (signed.exitValue != 0) return
+        exec.exec {
+            commandLine(
+                "codesign", "--force", "--sign", "-", "--options", "runtime",
+                "--entitlements", entitlements.path, app.path,
+            )
+        }
+    }
+
+    private companion object {
+        const val WIDGET = "RadarNeboWidget.appex"
+    }
+}
+
+if (macWidget) {
+    val embedMacWidget = tasks.register<EmbedMacWidget>("embedMacWidget") {
+        dependsOn("createDistributable")
+        xcodeProject.set(rootProject.layout.projectDirectory.dir("app/ios/iosApp.xcodeproj"))
+        version.set(appVersion)
+        // Where createDistributable puts the app bundle.
+        appBundle.set(layout.buildDirectory.dir("compose/binaries/main/app/RadarNebo.app"))
+        derivedData.set(layout.buildDirectory.dir("macWidget"))
+    }
+    // Compose adds its tasks once the project is evaluated, hence matching by name.
+    tasks.matching { it.name in setOf("runDistributable", "packageDmg", "packagePkg") }
+        .configureEach { dependsOn(embedMacWidget) }
 }
 
 // The process is called "RadarNebo" rather than "java"

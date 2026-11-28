@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		B1D6E700000000000000000D /* RadarNeboWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = B1D6E7000000000000000002 /* RadarNeboWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		F10EBA5E0000000000000004 /* FirebaseAnalytics in Frameworks */ = {isa = PBXBuildFile; productRef = F10EBA5E0000000000000002 /* FirebaseAnalytics */; };
 		F10EBA5E0000000000000005 /* FirebaseCrashlytics in Frameworks */ = {isa = PBXBuildFile; productRef = F10EBA5E0000000000000003 /* FirebaseCrashlytics */; };
 /* End PBXBuildFile section */
@@ -19,14 +20,54 @@
 			remoteGlobalIDString = C6D93DD44C9EF60BA92B64CB;
 			remoteInfo = iosApp;
 		};
+		B1D6E700000000000000000F /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 6CDB49390FEC9D3F4279FC10 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = B1D6E7000000000000000001;
+			remoteInfo = RadarNeboWidget;
+		};
 /* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		B1D6E700000000000000000E /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				B1D6E700000000000000000D /* RadarNeboWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		A1B2C3D4E5F60718293A4B02 /* iosAppUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = iosAppUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		B1D6E7000000000000000002 /* RadarNeboWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = RadarNeboWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		B1D6E7000000000000000012 /* RadarNeboWidgetTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RadarNeboWidgetTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		F1A1AEB1382681FBB88AFC09 /* RadarNebo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RadarNebo.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		B1D6E7000000000000000004 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+				RadarNeboWidget.entitlements,
+			);
+			target = B1D6E7000000000000000001 /* RadarNeboWidget */;
+		};
+		B1D6E7000000000000000014 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+				RadarNeboWidget.entitlements,
+				TargetsWidget.swift,
+			);
+			target = B1D6E7000000000000000011 /* RadarNeboWidgetTests */;
+		};
 		EFB84A3FA45FD0CCC561CD8D /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
@@ -53,6 +94,28 @@
 			explicitFolders = (
 			);
 			path = iosAppUITests;
+			sourceTree = "<group>";
+		};
+		B1D6E7000000000000000003 /* RadarNeboWidget */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				B1D6E7000000000000000004 /* PBXFileSystemSynchronizedBuildFileExceptionSet */,
+				B1D6E7000000000000000014 /* PBXFileSystemSynchronizedBuildFileExceptionSet */,
+			);
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = RadarNeboWidget;
+			sourceTree = "<group>";
+		};
+		B1D6E7000000000000000013 /* RadarNeboWidgetTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = RadarNeboWidgetTests;
 			sourceTree = "<group>";
 		};
 		EC75FF3A3666C06ACD70A925 /* iosApp */ = {
@@ -86,6 +149,20 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		B1D6E7000000000000000006 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B1D6E7000000000000000016 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -94,6 +171,8 @@
 			children = (
 				F1A1AEB1382681FBB88AFC09 /* RadarNebo.app */,
 				A1B2C3D4E5F60718293A4B02 /* iosAppUITests.xctest */,
+				B1D6E7000000000000000002 /* RadarNeboWidget.appex */,
+				B1D6E7000000000000000012 /* RadarNeboWidgetTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -104,6 +183,8 @@
 				2101761F646A568CAB9F5B0F /* Configuration */,
 				EC75FF3A3666C06ACD70A925 /* iosApp */,
 				A1B2C3D4E5F60718293A4B03 /* iosAppUITests */,
+				B1D6E7000000000000000003 /* RadarNeboWidget */,
+				B1D6E7000000000000000013 /* RadarNeboWidgetTests */,
 				B1DBE0E6ACEB9711A8D91A40 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -134,6 +215,53 @@
 			productReference = A1B2C3D4E5F60718293A4B02 /* iosAppUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
+		B1D6E7000000000000000001 /* RadarNeboWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B1D6E700000000000000000A /* Build configuration list for PBXNativeTarget "RadarNeboWidget" */;
+			buildPhases = (
+				B1D6E7000000000000000005 /* Sources */,
+				B1D6E7000000000000000006 /* Frameworks */,
+				B1D6E7000000000000000007 /* Resources */,
+				B1D6E7000000000000000008 /* Write Client Config */,
+				B1D6E7000000000000000009 /* Show Ukrainian to Russian Speakers */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				B1D6E7000000000000000003 /* RadarNeboWidget */,
+			);
+			name = RadarNeboWidget;
+			packageProductDependencies = (
+			);
+			productName = RadarNeboWidget;
+			productReference = B1D6E7000000000000000002 /* RadarNeboWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		B1D6E7000000000000000011 /* RadarNeboWidgetTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B1D6E7000000000000000018 /* Build configuration list for PBXNativeTarget "RadarNeboWidgetTests" */;
+			buildPhases = (
+				B1D6E7000000000000000015 /* Sources */,
+				B1D6E7000000000000000016 /* Frameworks */,
+				B1D6E7000000000000000017 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				B1D6E7000000000000000003 /* RadarNeboWidget */,
+				B1D6E7000000000000000013 /* RadarNeboWidgetTests */,
+			);
+			name = RadarNeboWidgetTests;
+			packageProductDependencies = (
+			);
+			productName = RadarNeboWidgetTests;
+			productReference = B1D6E7000000000000000012 /* RadarNeboWidgetTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 		C6D93DD44C9EF60BA92B64CB /* iosApp */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 30DD7EEC7E15814FDD661142 /* Build configuration list for PBXNativeTarget "iosApp" */;
@@ -142,11 +270,13 @@
 				70DB2C4AE9776A63C9287D58 /* Sources */,
 				6A7660D2E21CBDAED8FA55B5 /* Frameworks */,
 				05ABD5E054D4FC4BDB4E919E /* Resources */,
+				B1D6E700000000000000000E /* Embed Foundation Extensions */,
 				F10EBA5E0000000000000006 /* Upload Crashlytics Symbols */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				B1D6E7000000000000000010 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				EC75FF3A3666C06ACD70A925 /* iosApp */,
@@ -174,6 +304,12 @@
 						CreatedOnToolsVersion = 16.2;
 						TestTargetID = C6D93DD44C9EF60BA92B64CB;
 					};
+					B1D6E7000000000000000001 = {
+						CreatedOnToolsVersion = 27.1;
+					};
+					B1D6E7000000000000000011 = {
+						CreatedOnToolsVersion = 27.1;
+					};
 					C6D93DD44C9EF60BA92B64CB = {
 						CreatedOnToolsVersion = 16.2;
 					};
@@ -185,6 +321,8 @@
 			knownRegions = (
 				en,
 				Base,
+				uk,
+				nl,
 			);
 			mainGroup = D4CC7C1764A25BD33E991D43;
 			minimizedProjectReferenceProxies = 1;
@@ -198,6 +336,8 @@
 			targets = (
 				C6D93DD44C9EF60BA92B64CB /* iosApp */,
 				A1B2C3D4E5F60718293A4B01 /* iosAppUITests */,
+				B1D6E7000000000000000001 /* RadarNeboWidget */,
+				B1D6E7000000000000000011 /* RadarNeboWidgetTests */,
 			);
 		};
 /* End PBXProject section */
@@ -217,9 +357,63 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		B1D6E7000000000000000007 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B1D6E7000000000000000017 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
+		B1D6E7000000000000000008 /* Write Client Config */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Write Client Config";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/ClientConfig.plist",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"$SRCROOT/Configuration/write-client-config.sh\"\n";
+		};
+		B1D6E7000000000000000009 /* Show Ukrainian to Russian Speakers */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/uk.lproj/Localizable.strings",
+			);
+			name = "Show Ukrainian to Russian Speakers";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/ru.lproj/Localizable.strings",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# A device set to Russian shows the Ukrainian text rather than the English default, as the app does.\nresources=\"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH\"\nrm -rf \"$resources/ru.lproj\"\ncp -R \"$resources/uk.lproj\" \"$resources/ru.lproj\"\n";
+		};
 		F11094A6FBCEDCD192EBD3F7 /* Compile Kotlin Framework */ = {
 			isa = PBXShellScriptBuildPhase;
 			alwaysOutOfDate = 1;
@@ -275,6 +469,20 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		B1D6E7000000000000000005 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B1D6E7000000000000000015 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -282,6 +490,11 @@
 			isa = PBXTargetDependency;
 			target = C6D93DD44C9EF60BA92B64CB /* iosApp */;
 			targetProxy = A1B2C3D4E5F60718293A4B08 /* PBXContainerItemProxy */;
+		};
+		B1D6E7000000000000000010 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = B1D6E7000000000000000001 /* RadarNeboWidget */;
+			targetProxy = B1D6E700000000000000000F /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -403,6 +616,106 @@
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_TARGET_NAME = iosApp;
+			};
+			name = Release;
+		};
+		B1D6E700000000000000000B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = RadarNeboWidget/RadarNeboWidget.entitlements;
+				DEVELOPMENT_TEAM = "${TEAM_ID}";
+				"ENABLE_HARDENED_RUNTIME[sdk=macosx*]" = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = RadarNeboWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = RadarNebo;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(inherited).Widget";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = auto;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		B1D6E700000000000000000C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = RadarNeboWidget/RadarNeboWidget.entitlements;
+				DEVELOPMENT_TEAM = "${TEAM_ID}";
+				"ENABLE_HARDENED_RUNTIME[sdk=macosx*]" = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = RadarNeboWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = RadarNebo;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(inherited).Widget";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = auto;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		B1D6E7000000000000000019 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = "${TEAM_ID}";
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.gusak.lab.radarnebo.widgettests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		B1D6E700000000000000001A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = "${TEAM_ID}";
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.gusak.lab.radarnebo.widgettests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
 			};
 			name = Release;
 		};
@@ -529,6 +842,24 @@
 			buildConfigurations = (
 				A1B2C3D4E5F60718293A4B0A /* Debug */,
 				A1B2C3D4E5F60718293A4B0B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B1D6E700000000000000000A /* Build configuration list for PBXNativeTarget "RadarNeboWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B1D6E700000000000000000B /* Debug */,
+				B1D6E700000000000000000C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B1D6E7000000000000000018 /* Build configuration list for PBXNativeTarget "RadarNeboWidgetTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B1D6E7000000000000000019 /* Debug */,
+				B1D6E700000000000000001A /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

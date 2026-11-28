@@ -7,6 +7,7 @@ import com.gusak.lab.radarnebo.data.ServerHealth
 import com.gusak.lab.radarnebo.domain.ProximityHit
 import com.gusak.lab.radarnebo.domain.ThreatMarker
 import com.gusak.lab.radarnebo.tracking.DroneTrack
+import com.gusak.lab.radarnebo.tracking.TargetStatsResponse
 import kotlin.time.Instant
 
 data class UiState(
@@ -36,4 +37,6 @@ data class UiState(
     val nextRetryAt: Instant? = null,
     /** The occupied territory to outline on the map; empty while the setting is off or nothing was fetched. */
     val frontline: List<FrontlineArea> = emptyList(),
+    /** Target counts per Kyiv day; null until the server has sent them. */
+    val targetStats: TargetStatsResponse? = null,
 )

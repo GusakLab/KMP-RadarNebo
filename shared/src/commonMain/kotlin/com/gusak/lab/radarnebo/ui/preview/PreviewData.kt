@@ -10,7 +10,9 @@ import com.gusak.lab.radarnebo.domain.ThreatMapper
 import com.gusak.lab.radarnebo.domain.ThreatMarker
 import com.gusak.lab.radarnebo.geo.GeoPoint
 import com.gusak.lab.radarnebo.geo.Regions
+import com.gusak.lab.radarnebo.tracking.DayCount
 import com.gusak.lab.radarnebo.tracking.DroneTrack
+import com.gusak.lab.radarnebo.tracking.TargetStatsResponse
 import com.gusak.lab.radarnebo.tracking.TrackSample
 import com.gusak.lab.radarnebo.ui.UiState
 import com.gusak.lab.radarnebo.ui.map.MapCamera
@@ -110,8 +112,20 @@ internal object PreviewData {
                 .groupBy({ it.first }, { it.second }).mapValues { (_, wide) -> wide.any { it } },
             tracks = tracks.filter { !dronesOnly || it.type == ThreatType.Drones },
             lastUpdated = Instant.fromEpochMilliseconds(now - 20_000),
+            targetStats = targetStats,
         )
     }
+
+    /** Two weeks of daily target counts ending on [NOW]'s day, with a heavy night and a quiet stretch. */
+    val targetStats: TargetStatsResponse = TargetStatsResponse(
+        serverTime = NOW.toEpochMilliseconds(),
+        today = 23,
+        yesterday = 61,
+        thisMonth = 512,
+        days = listOf(18, 34, 27, 9, 12, 45, 88, 52, 31, 16, 7, 40, 61, 23).mapIndexed { i, count ->
+            DayCount("2026-03-${(i + 1).toString().padStart(2, '0')}", count)
+        },
+    )
 
     private fun scenarioTracks(now: Long): List<DroneTrack> = listOf(
         track(

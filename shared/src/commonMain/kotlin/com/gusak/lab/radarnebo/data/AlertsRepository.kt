@@ -1,6 +1,7 @@
 package com.gusak.lab.radarnebo.data
 
 import com.gusak.lab.radarnebo.tracking.DroneTrack
+import com.gusak.lab.radarnebo.tracking.TargetStatsResponse
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.minutes
@@ -19,6 +20,8 @@ class AlertsRepository(
     private var simulated = false
     private var frontline: List<FrontlineArea> = emptyList()
     private var nextFrontlineFetchAtMs = Long.MIN_VALUE
+    private var stats: TargetStatsResponse? = null
+    private var nextStatsFetchAtMs = Long.MIN_VALUE
 
     /** Polls [endpoint] once; [withFrontline] also keeps the frontline fresh. */
     internal suspend fun refresh(endpoint: ServerEndpoint, withFrontline: Boolean = false): AlertsUpdate {
@@ -34,8 +37,9 @@ class AlertsRepository(
             simulated = response.simulated
         }
         if (withFrontline) refreshFrontline(endpoint)
+        refreshStats(endpoint)
         return AlertsUpdate.Updated(
-            AlertsSnapshot(alerts, tracks, clockOffsetMs, simulated, api.health(endpoint), frontline),
+            AlertsSnapshot(alerts, tracks, clockOffsetMs, simulated, api.health(endpoint), frontline, stats),
         )
     }
 
@@ -52,6 +56,17 @@ class AlertsRepository(
         nextFrontlineFetchAtMs = now + wait.inWholeMilliseconds
     }
 
+    /**
+     * The server counts targets once a minute, so polling faster would only fetch the same counts. A failed
+     * request keeps the previous ones.
+     */
+    private suspend fun refreshStats(endpoint: ServerEndpoint) {
+        val now = clock()
+        if (now < nextStatsFetchAtMs) return
+        api.targetStats(endpoint)?.let { stats = it }
+        nextStatsFetchAtMs = now + STATS_REFRESH.inWholeMilliseconds
+    }
+
     /** Forgets everything fetched, e.g. after switching to another server. */
     internal fun reset() {
         alerts = emptyList()
@@ -60,10 +75,13 @@ class AlertsRepository(
         simulated = false
         frontline = emptyList()
         nextFrontlineFetchAtMs = Long.MIN_VALUE
+        stats = null
+        nextStatsFetchAtMs = Long.MIN_VALUE
     }
 
     private companion object {
         val FRONTLINE_REFRESH = 1.days
         val FRONTLINE_RETRY = 5.minutes
+        val STATS_REFRESH = 1.minutes
     }
 }

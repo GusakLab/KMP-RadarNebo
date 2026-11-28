@@ -4,6 +4,7 @@ import com.gusak.lab.radarnebo.data.RadarNeboApi
 import com.gusak.lab.radarnebo.data.ThreatType
 import com.gusak.lab.radarnebo.server.application.SituationService
 import com.gusak.lab.radarnebo.server.domain.tracking.TrackQuery
+import com.gusak.lab.radarnebo.tracking.DayCount
 import com.gusak.lab.radarnebo.tracking.DronePositionsResponse
 import com.gusak.lab.radarnebo.tracking.DroneTracksResponse
 import com.gusak.lab.radarnebo.tracking.TargetStatsResponse
@@ -56,7 +57,7 @@ internal fun Route.trackingRoutes(situation: SituationService, pollInterval: () 
     // Every widget asks for these about once a minute, so one count serves them all for that long.
     val stats = AtomicReference<TargetStatsResponse?>(null)
 
-    /** How many targets were in the air today, yesterday and this month, in Kyiv time. */
+    /** How many targets were in the air today, yesterday, this month and on each of the last days, in Kyiv time. */
     get(RadarNeboApi.TARGET_STATS_PATH) {
         situation.requireData()
         val now = clock()
@@ -69,12 +70,18 @@ private suspend fun countTargets(situation: SituationService, now: Long): Target
     val today = Instant.ofEpochMilli(now).atZone(KYIV).toLocalDate()
     fun startOf(day: LocalDate): Long = day.atStartOfDay(KYIV).toInstant().toEpochMilli()
     val todayStart = startOf(today)
+    val days = (TargetStatsResponse.DAYS - 1 downTo 0).map { back ->
+        val day = today.minusDays(back.toLong())
+        val end = if (back == 0) now else startOf(day.plusDays(1)) - 1
+        DayCount(day.toString(), situation.countTracks(startOf(day), end))
+    }
     return TargetStatsResponse(
         serverTime = now,
-        today = situation.countTracks(todayStart, now),
-        yesterday = situation.countTracks(startOf(today.minusDays(1)), todayStart - 1),
+        today = days.last().count,
+        yesterday = days[days.lastIndex - 1].count,
         thisMonth = situation.countTracks(startOf(today.withDayOfMonth(1)), now),
         simulated = situation.simulated,
+        days = days,
     )
 }
 

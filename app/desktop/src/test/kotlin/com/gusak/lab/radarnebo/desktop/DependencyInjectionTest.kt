@@ -51,6 +51,8 @@ class DependencyInjectionTest {
             RadarNeboApi.ACTIVE_ALERTS_PATH -> ALERTS
             RadarNeboApi.TRACKS_PATH -> TRACKS
             RadarNeboApi.FRONTLINE_PATH -> """{"fetchedAt":1,"areas":[{"lonLat":[37.5,48.0,37.6,48.1,37.7,48.0]}]}"""
+            RadarNeboApi.TARGET_STATS_PATH ->
+                """{"serverTime":1,"today":4,"yesterday":9,"thisMonth":40,"days":[{"date":"2026-11-28","count":4}]}"""
             RadarNeboApi.HEALTH_PATH ->
                 """{"status":"degraded","source":"AlertsInUa","lastError":"Upstream returned 500","extra":1}"""
             else -> error("unexpected ${request.url}")
@@ -95,13 +97,14 @@ class DependencyInjectionTest {
     @Test
     fun useCasesWorkThroughTheInjectedRepositories() {
         val k = koin.koin
-        // The app only talks to its server: alerts, the server's tracks, the frontline, then how the server is doing.
+        // The app only talks to its server: alerts, the server's tracks, the frontline, the daily target counts,
+        // then how the server is doing.
         val update = runBlocking { k.get<RefreshAlertsUseCase>()() }
         assertTrue(update is AlertsUpdate.Updated && update.snapshot.alerts.isNotEmpty() && update.snapshot.simulated)
         assertEquals(1, update.snapshot.frontline.size)
         val everyPath = listOf(
             RadarNeboApi.ACTIVE_ALERTS_PATH, RadarNeboApi.TRACKS_PATH, RadarNeboApi.FRONTLINE_PATH,
-            RadarNeboApi.HEALTH_PATH,
+            RadarNeboApi.TARGET_STATS_PATH, RadarNeboApi.HEALTH_PATH,
         )
         assertEquals(everyPath, requested)
         // The frontline was just fetched and the setting is off: neither poll asks for it again.
@@ -109,6 +112,9 @@ class DependencyInjectionTest {
         k.get<UpdateSettingsUseCase>()() { it.copy(showFrontline = false) }
         runBlocking { k.get<RefreshAlertsUseCase>()() }
         assertEquals(1, requested.count { it == RadarNeboApi.FRONTLINE_PATH })
+        // The server counts targets once a minute, so polls within that minute reuse the counts.
+        assertEquals(1, requested.count { it == RadarNeboApi.TARGET_STATS_PATH })
+        assertEquals(4, update.snapshot.stats?.today)
         assertEquals("false", storage.getString("map_frontline"))
         val health = assertNotNull(update.snapshot.health)
         assertTrue(

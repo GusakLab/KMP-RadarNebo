@@ -14,4 +14,14 @@ data class TargetStatsResponse(
     val thisMonth: Int,
     /** True when the server serves simulated data; clients must label it as such. */
     val simulated: Boolean = false,
-)
+    /** The last [DAYS] days, oldest first, ending with today; empty from older servers. */
+    val days: List<DayCount> = emptyList(),
+) {
+    companion object {
+        const val DAYS: Int = 14
+    }
+}
+
+/** How many targets were in the air on [date], a Kyiv calendar day as ISO-8601 (`2026-11-28`). */
+@Serializable
+data class DayCount(val date: String, val count: Int)

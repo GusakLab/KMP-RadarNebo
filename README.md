@@ -60,6 +60,9 @@ From a terminal:
   and key from `client.properties` (`ios.*`, else the plain entries). Its tests run on the Mac:
   `xcodebuild test -project app/ios/iosApp.xcodeproj -scheme RadarNeboWidget -destination platform=macOS`. Its map
   comes from `python3 -I tools/make-widget-map.py`; run it again when the oblast outlines or names change.
+- macOS desktop widget: `./gradlew :app:desktop:runDistributable -PmacWidget` builds the same widget for macOS with
+  Xcode and puts it in the desktop app's bundle; `packageDmg -PmacWidget` packages it. Add it with Edit Widgets on the
+  desktop. The Mac App Store package doesn't carry it yet.
 - Server: CI, the Oracle Cloud deploy and the server's environment variables are in [Server deployment](./docs/deployment.md).
 
 ---

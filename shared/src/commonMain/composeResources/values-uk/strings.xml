@@ -141,11 +141,8 @@
     <string name="settings_title">Налаштування</string>
     <string name="settings_category_appearance">Вигляд</string>
     <string name="settings_category_map">Мапа</string>
-    <string name="settings_category_targets">Цілі</string>
-    <string name="settings_category_alerts">Тривоги</string>
     <string name="settings_category_alerts_tracking">Тривоги та відстеження</string>
     <string name="settings_category_developer">Для розробників</string>
-    <string name="settings_category_about">Про застосунок</string>
     <string name="settings_category_target_types">Типи цілей</string>
     <string name="settings_theme">Тема</string>
     <string name="settings_theme_description">«Системна» повторює світлу чи темну тему пристрою.</string>
@@ -196,7 +193,6 @@
     <string name="settings_add_widget_description">Тривоги, цілі в повітрі та кількість за сьогодні на головному екрані.</string>
     <string name="settings_widget_refresh_interval">Інтервал оновлення віджета</string>
     <string name="settings_widget_refresh_interval_description">Як часто віджет оновлюється, поки екран увімкнений. Телефон він ніколи не будить.</string>
-    <string name="settings_connection">Підключення</string>
     <string name="settings_request_inspector">Інспектор запитів</string>
     <string name="settings_request_inspector_description">Усі запити застосунку до сервера та JSON-відповіді на них.</string>
     <string name="settings_target_types_description">Як кожна загроза позначається на мапі. Червоний — тривога червоного рівня, бурштиновий — жовтого.</string>
@@ -221,17 +217,7 @@
     <string name="server_state_offline">немає даних від сервера</string>
 
     <!-- status -->
-    <string name="status_address">Адреса</string>
-    <string name="status_status">Стан</string>
-    <string name="status_last_data">Останні дані</string>
     <string name="status_source">Джерело</string>
-    <string name="status_source_simulation">Імітація (не реальна ситуація)</string>
-    <string name="status_upstream">Зовнішнє джерело</string>
-    <string name="status_upstream_value">%1$d з %2$d запитів за останню хвилину</string>
-    <string name="status_polled">Опитування</string>
-    <string name="status_polled_value">кожні %1$d с</string>
-    <string name="status_last_poll">Останнє опитування</string>
-    <string name="status_source_error">Помилка джерела</string>
     <string name="status_server_hint">Чи запущено сервер? Запустіть його командою ./gradlew :mission-control:server:run або змініть його адресу в налаштуваннях.</string>
     <string name="status_show_requests">Показати запити</string>
     <string name="status_show_details">Показати відомості про сервер</string>
@@ -305,7 +291,7 @@
     <string name="targets_filter">Фільтр</string>
     <string name="targets_filter_count">Фільтр · %1$d</string>
     <string name="targets_all_hidden">Усі цілі тут приховано фільтром.</string>
-    <string name="targets_empty">Поки що жодної цілі не відстежується. Ціль з\'являється, коли після тривоги про БпЛА поруч надходить наступна.</string>
+    <string name="targets_empty">Поки що жодної цілі не відстежується. Ціль зʼявляється, коли після тривоги про БпЛА поруч надходить наступна.</string>
     <string name="targets_filter_probable">Імовірні типи (%1$d)</string>
     <string name="targets_filter_kind">%1$s (%2$d)</string>
     <string name="targets_show_all">Показати всі</string>

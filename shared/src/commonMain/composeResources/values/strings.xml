@@ -141,14 +141,11 @@
     <string name="settings_title">Settings</string>
     <string name="settings_category_appearance">Appearance</string>
     <string name="settings_category_map">Map</string>
-    <string name="settings_category_targets">Targets</string>
-    <string name="settings_category_alerts">Alerts</string>
     <string name="settings_category_alerts_tracking">Alerts &amp; tracking</string>
     <string name="settings_category_developer">Developer</string>
-    <string name="settings_category_about">About</string>
     <string name="settings_category_target_types">Target types</string>
     <string name="settings_theme">Theme</string>
-    <string name="settings_theme_description">System follows your device\'s light or dark setting.</string>
+    <string name="settings_theme_description">System follows your device's light or dark setting.</string>
 
     <!-- theme -->
     <string name="theme_system">System</string>
@@ -193,10 +190,9 @@
     <string name="settings_refresh_interval_description">The server refreshes its data every 10–15 s; polling faster only uses more battery.</string>
     <string name="settings_category_widget">Home screen widget</string>
     <string name="settings_add_widget">Add the widget</string>
-    <string name="settings_add_widget_description">Alerts, targets in the air and today\'s counts on your home screen.</string>
+    <string name="settings_add_widget_description">Alerts, targets in the air and today's counts on your home screen.</string>
     <string name="settings_widget_refresh_interval">Widget refresh interval</string>
     <string name="settings_widget_refresh_interval_description">How often the widget refreshes while the screen is on. It never wakes the phone.</string>
-    <string name="settings_connection">Connection</string>
     <string name="settings_request_inspector">Request inspector</string>
     <string name="settings_request_inspector_description">Every request the app sends to its server and the JSON it gets back.</string>
     <string name="settings_target_types_description">How each threat is drawn on the map. Red is a red-level alert, amber a yellow-level one.</string>
@@ -221,17 +217,7 @@
     <string name="server_state_offline">no data from the server</string>
 
     <!-- status -->
-    <string name="status_address">Address</string>
-    <string name="status_status">Status</string>
-    <string name="status_last_data">Last data</string>
     <string name="status_source">Source</string>
-    <string name="status_source_simulation">Simulation (not the real situation)</string>
-    <string name="status_upstream">Upstream</string>
-    <string name="status_upstream_value">%1$d of %2$d requests in the last minute</string>
-    <string name="status_polled">Polled</string>
-    <string name="status_polled_value">every %1$d s</string>
-    <string name="status_last_poll">Last poll</string>
-    <string name="status_source_error">Source error</string>
     <string name="status_server_hint">Is the server running? Start it with ./gradlew :mission-control:server:run, or change its address in Settings.</string>
     <string name="status_show_requests">Show requests</string>
     <string name="status_show_details">Show server details</string>
@@ -352,7 +338,7 @@
     <string name="targets_label_typical_speed">Typical speed</string>
     <string name="targets_label_id">ID</string>
     <string name="targets_label_alerts">Alerts</string>
-    <string name="targets_probable_note">alerts.in.ua doesn\'t identify models; inferred from the threat class and speed.</string>
+    <string name="targets_probable_note">alerts.in.ua doesn't identify models; inferred from the threat class and speed.</string>
     <string name="targets_km_ahead">%1$d km ahead</string>
     <string name="targets_at_time">at %1$s</string>
 

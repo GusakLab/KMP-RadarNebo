@@ -61,7 +61,7 @@ fun PlaceSummary.localizedWhere(): String {
     val near = if (offsetKm == null) {
         stringResource(Res.string.place_in_city, city)
     } else {
-        stringResource(Res.string.place_offset_from_city, offsetKm, compass(bearingDeg), city)
+        stringResource(Res.string.place_offset_from_city, offsetKm, compassTitle(bearingDeg), city)
     }
     return listOfNotNull(near, oblast).joinToString(" · ")
 }

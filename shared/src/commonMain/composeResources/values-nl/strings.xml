@@ -141,11 +141,8 @@
     <string name="settings_title">Instellingen</string>
     <string name="settings_category_appearance">Weergave</string>
     <string name="settings_category_map">Kaart</string>
-    <string name="settings_category_targets">Doelen</string>
-    <string name="settings_category_alerts">Meldingen</string>
     <string name="settings_category_alerts_tracking">Meldingen en tracking</string>
     <string name="settings_category_developer">Ontwikkelaar</string>
-    <string name="settings_category_about">Over</string>
     <string name="settings_category_target_types">Doeltypen</string>
     <string name="settings_theme">Thema</string>
     <string name="settings_theme_description">Systeem volgt de lichte of donkere modus van je apparaat.</string>
@@ -196,7 +193,6 @@
     <string name="settings_add_widget_description">Luchtalarmen, doelen in de lucht en de aantallen van vandaag op je startscherm.</string>
     <string name="settings_widget_refresh_interval">Vernieuwingsinterval widget</string>
     <string name="settings_widget_refresh_interval_description">Hoe vaak de widget ververst terwijl het scherm aan is. Hij wekt de telefoon nooit.</string>
-    <string name="settings_connection">Verbinding</string>
     <string name="settings_request_inspector">Verzoekinspector</string>
     <string name="settings_request_inspector_description">Elk verzoek dat de app naar de server stuurt en de JSON die terugkomt.</string>
     <string name="settings_target_types_description">Hoe elke dreiging op de kaart wordt getekend. Rood is een melding van niveau rood, oranje een van niveau geel.</string>
@@ -221,17 +217,7 @@
     <string name="server_state_offline">geen gegevens van de server</string>
 
     <!-- status -->
-    <string name="status_address">Adres</string>
-    <string name="status_status">Status</string>
-    <string name="status_last_data">Laatste gegevens</string>
     <string name="status_source">Bron</string>
-    <string name="status_source_simulation">Simulatie (niet de echte situatie)</string>
-    <string name="status_upstream">Upstream</string>
-    <string name="status_upstream_value">%1$d van %2$d verzoeken in de laatste minuut</string>
-    <string name="status_polled">Opgevraagd</string>
-    <string name="status_polled_value">elke %1$d s</string>
-    <string name="status_last_poll">Laatste opvraging</string>
-    <string name="status_source_error">Bronfout</string>
     <string name="status_server_hint">Draait de server? Start hem met ./gradlew :mission-control:server:run of wijzig zijn adres in Instellingen.</string>
     <string name="status_show_requests">Verzoeken tonen</string>
     <string name="status_show_details">Serverdetails tonen</string>

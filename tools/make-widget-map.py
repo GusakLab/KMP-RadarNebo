@@ -1,20 +1,28 @@
 #!/usr/bin/env python3
 """
-Writes app/android/src/main/res/drawable/widget_map.xml: Ukraine's oblasts as a vector drawable, the home screen
-widget's map before its first data and in its preview. It draws them like WidgetMap.kt (same projection, colours
-and stroke), so the preview looks like the widget; keep the constants below in step with it.
+Writes the home screen widgets' map of Ukraine from the oblast outlines in UkraineGeometry.kt:
 
-The outlines come from UkraineGeometry.kt. Points are rounded to whole units of a 360-wide viewport, and repeats
-dropped, which keeps the file small at widget sizes.
+- app/android/src/main/res/drawable/widget_map.xml: the oblasts as a vector drawable, the Android widget's map before
+  its first data and in its preview. It draws them like WidgetMap.kt (same projection, colours and stroke), so the
+  preview looks like the widget; keep the constants below in step with it. Points are rounded to whole units of a
+  360-wide viewport, and repeats dropped, which keeps the file small at widget sizes.
+- app/ios/RadarNeboWidget/Oblasts.json: every oblast's uid, its names from Regions.kt (as alerts.in.ua writes them in
+  `location_oblast`) and its outline as lon,lat pairs, for the iOS and macOS widget, which draws the map itself.
+  Kyiv city and Sevastopol have names but no outline: the geometry merges them into their oblasts.
+
 Run: python3 -I tools/make-widget-map.py
 """
+import json
 import math
 import pathlib
 import re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-GEOMETRY = ROOT / "core/src/commonMain/kotlin/com/gusak/lab/radarnebo/geo/UkraineGeometry.kt"
+GEO = ROOT / "core/src/commonMain/kotlin/com/gusak/lab/radarnebo/geo"
+GEOMETRY = GEO / "UkraineGeometry.kt"
+REGIONS = GEO / "Regions.kt"
 OUT = ROOT / "app/android/src/main/res/drawable/widget_map.xml"
+APPLE_OUT = ROOT / "app/ios/RadarNeboWidget/Oblasts.json"
 
 # WidgetMap.kt
 WEST, EAST, SOUTH, NORTH = 22.0, 40.4, 44.2, 52.5
@@ -24,11 +32,34 @@ WIDTH = 360
 HEIGHT = round(WIDTH * (NORTH - SOUTH) / ((EAST - WEST) * LON_SCALE))
 
 
+def numbers(block):
+    return [float(n) for n in re.findall(r"-?\d+\.\d+", block)]
+
+
 def outlines(source):
     """Each oblast's ring as (lon, lat) pairs, from the `val lonLat: FloatArray = floatArrayOf(...)` blocks."""
     for block in re.findall(r"val lonLat: FloatArray = floatArrayOf\((.*?)\)", source, re.S):
-        numbers = [float(n) for n in re.findall(r"-?\d+\.\d+", block)]
-        yield list(zip(numbers[0::2], numbers[1::2]))
+        values = numbers(block)
+        yield list(zip(values[0::2], values[1::2]))
+
+
+def outlines_by_uid(source):
+    """Each oblast's packed lon,lat values by uid, joining `OblastShape(uid, ..., XOutline.lonLat)` to `object X`."""
+    objects = {
+        name: numbers(block)
+        for name, block in re.findall(
+            r"private object (\w+) \{\s*val lonLat: FloatArray = floatArrayOf\((.*?)\)", source, re.S
+        )
+    }
+    shapes = re.findall(r"OblastShape\((\d+), [^,]+, [^,]+, (\w+)\.lonLat\)", source)
+    return {int(uid): objects[name] for uid, name in shapes}
+
+
+def oblast_names(source):
+    """(uid, Ukrainian name, English name) for every oblast in Regions.oblasts, with its uid constants resolved."""
+    constants = {name: int(value) for name, value in re.findall(r"const val (\w+): Int = (\d+)", source)}
+    for uid, name_uk, name_en in re.findall(r'Oblast\((\w+), "([^"]+)", "([^"]+)"\)', source):
+        yield (int(uid) if uid.isdigit() else constants[uid]), name_uk, name_en
 
 
 def path_data(ring):
@@ -40,8 +71,8 @@ def path_data(ring):
     return "M" + "L".join(f"{x},{y}" for x, y in points) + "Z"
 
 
-def main():
-    rings = list(outlines(GEOMETRY.read_text()))
+def write_android(geometry):
+    rings = list(outlines(geometry))
     assert len(rings) == 25, f"expected 25 oblasts, found {len(rings)}"
     paths = "\n".join(
         f'    <path\n        android:fillColor="{LAND}"\n        android:pathData="{path_data(ring)}"\n'
@@ -57,6 +88,32 @@ def main():
         f"{paths}\n</vector>\n"
     )
     print(f"{OUT.relative_to(ROOT)}: {len(rings)} oblasts, {OUT.stat().st_size // 1024} KiB")
+
+
+def write_apple(geometry, regions):
+    shapes = outlines_by_uid(geometry)
+    names = list(oblast_names(regions))
+    assert len(shapes) == 25, f"expected 25 outlines, found {len(shapes)}"
+    assert len(names) == 27, f"expected 27 oblast names, found {len(names)}"
+    assert set(shapes) <= {uid for uid, _, _ in names}, "an outline has no oblast name"
+    # One oblast per line, so a change to one outline shows as a change to one line.
+    lines = ",\n".join(
+        json.dumps(
+            {"uid": uid, "names": [name_uk, name_en], "lonLat": shapes.get(uid, [])},
+            ensure_ascii=False,
+            separators=(",", ":"),
+        )
+        for uid, name_uk, name_en in names
+    )
+    APPLE_OUT.write_text('{"oblasts":[\n' + lines + "\n]}\n", encoding="utf-8")
+    print(f"{APPLE_OUT.relative_to(ROOT)}: {len(shapes)} outlines, {len(names)} names, "
+          f"{APPLE_OUT.stat().st_size // 1024} KiB")
+
+
+def main():
+    geometry = GEOMETRY.read_text()
+    write_android(geometry)
+    write_apple(geometry, REGIONS.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

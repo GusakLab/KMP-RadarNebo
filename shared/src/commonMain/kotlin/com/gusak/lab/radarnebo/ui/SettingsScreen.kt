@@ -311,7 +311,7 @@ private fun SliderSetting(
     description: String,
     value: Int,
     range: IntRange,
-    format: (Int) -> String,
+    format: @Composable (Int) -> String,
     onChange: (Int) -> Unit,
 ) {
     val valueRange = range.first.toFloat()..range.last.toFloat()

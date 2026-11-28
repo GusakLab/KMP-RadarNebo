@@ -3,6 +3,7 @@ package com.gusak.lab.radarnebo.ui
 import androidx.compose.runtime.Composable
 import com.gusak.lab.radarnebo.geo.GeoMath
 import com.gusak.lab.radarnebo.geo.GeoPoint
+import com.gusak.lab.radarnebo.geo.PlaceName
 import com.gusak.lab.radarnebo.geo.Regions
 import org.jetbrains.compose.resources.stringResource
 import radarnebo.shared.generated.resources.Res
@@ -25,6 +26,8 @@ data class PlaceSummary(
     val bearingDeg: Double,
     /** The oblast the spot is in, or null outside Ukraine. */
     val oblast: String?,
+    /** [city] in each language. */
+    val cityNames: PlaceName = PlaceName(city, city),
 ) {
     val inUkraine: Boolean get() = oblast != null
 
@@ -47,17 +50,21 @@ fun describePlace(point: GeoPoint): PlaceSummary {
         offsetKm = if (km < NEAR_CITY_KM) null else km.roundToInt(),
         bearingDeg = GeoMath.bearingDeg(cityPoint, point),
         oblast = Regions.oblastAt(point)?.let(Regions::oblast)?.nameEn,
+        cityNames = city.names,
     )
 }
 
 /** [PlaceSummary.suggestedName] in the device's language. */
 @Composable
-fun PlaceSummary.localizedName(): String =
-    if (offsetKm == null) city else stringResource(Res.string.place_near_city, city)
+fun PlaceSummary.localizedName(): String {
+    val city = cityNames.local()
+    return if (offsetKm == null) city else stringResource(Res.string.place_near_city, city)
+}
 
 /** [PlaceSummary.where] in the device's language. */
 @Composable
 fun PlaceSummary.localizedWhere(): String {
+    val city = cityNames.local()
     val near = if (offsetKm == null) {
         stringResource(Res.string.place_in_city, city)
     } else {

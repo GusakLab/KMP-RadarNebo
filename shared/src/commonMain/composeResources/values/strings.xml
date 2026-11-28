@@ -233,6 +233,8 @@
     <string name="map_favorite_hit_distance">%1$s – %2$d km away</string>
 
     <!-- place -->
+    <!-- Which language names places (cities) in: en, uk or nl. Russian takes the Ukrainian names. -->
+    <string name="place_name_language">en</string>
     <string name="place_in_city">In %1$s</string>
     <string name="place_near_city">Near %1$s</string>
     <string name="place_offset_from_city">%1$d km %2$s of %3$s</string>

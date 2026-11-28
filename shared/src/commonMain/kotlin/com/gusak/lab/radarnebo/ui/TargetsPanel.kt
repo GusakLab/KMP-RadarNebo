@@ -428,7 +428,7 @@ private fun TargetRow(
         TargetRowDetails(track, profile, motion)
         prediction?.let {
             Text(
-                stringResource(Res.string.targets_row_prediction, it.place.name, it.etaMinutes, it.distanceKm.toInt()),
+                stringResource(Res.string.targets_row_prediction, it.place.localName(), it.etaMinutes, it.distanceKm.toInt()),
                 style = MaterialTheme.typography.bodySmall,
                 fontWeight = FontWeight.SemiBold,
                 color = radarColors.warningText,
@@ -598,7 +598,7 @@ private fun PredictionCard(prediction: ArrivalPrediction?, active: Boolean) {
         )
         if (prediction != null) {
             Text(
-                stringResource(Res.string.targets_prediction_eta, prediction.place.name, prediction.etaMinutes),
+                stringResource(Res.string.targets_prediction_eta, prediction.place.localName(), prediction.etaMinutes),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
             )
@@ -984,7 +984,7 @@ private fun RouteStopRow(index: Int, stop: ArrivalPrediction, now: Long) {
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
             Text(
-                stop.place.name + if (stop.place.isFavorite) " ★" else "",
+                stop.place.localName() + if (stop.place.isFavorite) " ★" else "",
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold,
             )

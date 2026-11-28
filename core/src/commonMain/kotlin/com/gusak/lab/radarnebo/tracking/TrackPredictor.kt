@@ -34,7 +34,7 @@ object TrackPredictor {
     internal const val MIN_SPEED_KMH: Double = 90.0
     private const val KM_PER_DEGREE = 111.2
 
-    val cityPlaces: List<Place> by lazy { Regions.cities.map { Place(it.name, it.point) } }
+    val cityPlaces: List<Place> by lazy { Regions.cities.map { Place(it.name, it.point, names = it.names) } }
 
     /** Next settlement on the drone's way within [rangeKm], with an estimated time of arrival. */
     fun predict(

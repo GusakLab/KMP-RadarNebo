@@ -1,7 +1,5 @@
 package com.gusak.lab.radarnebo.ui.map
 
-import androidx.compose.ui.platform.LocalInspectionMode
-import kotlinx.coroutines.awaitCancellation
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
@@ -16,26 +14,74 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalInspectionMode
 import com.gusak.lab.radarnebo.data.FavoriteLocation
 import com.gusak.lab.radarnebo.domain.ProximityHit
 import com.gusak.lab.radarnebo.domain.ThreatMarker
 import com.gusak.lab.radarnebo.geo.GeoPoint
+import com.gusak.lab.radarnebo.ui.title
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
+import radarnebo.shared.generated.resources.Res
+import radarnebo.shared.generated.resources.cinematic_active_threats
+import radarnebo.shared.generated.resources.cinematic_distance
+import radarnebo.shared.generated.resources.cinematic_favorite_clear
+import radarnebo.shared.generated.resources.cinematic_no_threats_within
+import radarnebo.shared.generated.resources.cinematic_overview
+import radarnebo.shared.generated.resources.cinematic_region_wide
+import radarnebo.shared.generated.resources.cinematic_threat_near
+import radarnebo.shared.generated.resources.cinematic_tracking
 import kotlin.math.max
 
-/** One camera "shot" in cinematic mode. */
+/** One camera "shot" in cinematic mode, framing its [subject]. */
 internal data class CinematicShot(
     val key: String,
-    val kind: Kind,
-    val title: String,
-    val subtitle: String,
+    val subject: Subject,
     val focus: GeoPoint,
     val zoom: Float,
     val threatId: String? = null,
 ) {
-    enum class Kind { ThreatNearFavorite, FavoriteClear, Hotspot, Overview }
+    /** What a shot is about, which its caption describes. */
+    sealed interface Subject {
+        data class ThreatNearFavorite(val hit: ProximityHit) : Subject
+        data class FavoriteClear(val favorite: FavoriteLocation, val radiusKm: Int) : Subject
+        data class Hotspot(val threat: ThreatMarker) : Subject
+        data class Overview(val threatCount: Int) : Subject
+    }
+}
+
+/** The shot's caption headline: "THREAT NEAR HOME", "KYIV · CLEAR". */
+@Composable
+internal fun CinematicShot.title(): String = when (val s = subject) {
+    is CinematicShot.Subject.ThreatNearFavorite ->
+        stringResource(Res.string.cinematic_threat_near, s.hit.favorite.name.uppercase())
+    is CinematicShot.Subject.FavoriteClear ->
+        stringResource(Res.string.cinematic_favorite_clear, s.favorite.name.uppercase())
+    is CinematicShot.Subject.Hotspot -> stringResource(Res.string.cinematic_tracking, s.threat.title.uppercase())
+    is CinematicShot.Subject.Overview -> stringResource(Res.string.cinematic_overview)
+}
+
+/** The line under the shot's headline: the threat and how near it is, or what the shot shows. */
+@Composable
+internal fun CinematicShot.subtitle(): String = when (val s = subject) {
+    is CinematicShot.Subject.ThreatNearFavorite -> {
+        val hit = s.hit
+        val where = if (hit.insideRegion) {
+            stringResource(Res.string.cinematic_region_wide, hit.threat.oblastName)
+        } else {
+            stringResource(Res.string.cinematic_distance, hit.distanceKm.toInt(), hit.threat.title)
+        }
+        listOf(hit.threat.type.title(), hit.threat.level.title().uppercase(), where).joinToString(" · ")
+    }
+    is CinematicShot.Subject.FavoriteClear -> stringResource(Res.string.cinematic_no_threats_within, s.radiusKm)
+    is CinematicShot.Subject.Hotspot ->
+        listOf(s.threat.type.title(), s.threat.level.title().uppercase(), s.threat.oblastName).joinToString(" · ")
+    is CinematicShot.Subject.Overview ->
+        pluralStringResource(Res.plurals.cinematic_active_threats, s.threatCount, s.threatCount)
 }
 
 internal object ShotPlanner {
@@ -56,9 +102,7 @@ internal object ShotPlanner {
         val hotspots = threats.take(4).map(::hotspot)
         val overview = CinematicShot(
             key = "overview",
-            kind = CinematicShot.Kind.Overview,
-            title = "UKRAINE · OVERVIEW",
-            subtitle = "${threats.size} active threats",
+            subject = CinematicShot.Subject.Overview(threats.size),
             focus = MapProjection.toGeo(MapProjection.bounds.center),
             zoom = 1f,
         )
@@ -71,21 +115,7 @@ internal object ShotPlanner {
         val span = max(max(hit.distanceKm.toFloat() * 3f, radiusKm * 2.6f), 60f)
         return CinematicShot(
             key = "hit:${hit.favorite.id}:${hit.threat.id}",
-            kind = CinematicShot.Kind.ThreatNearFavorite,
-            title = "THREAT NEAR ${hit.favorite.name.uppercase()}",
-            subtitle = buildString {
-                append(hit.threat.type.label)
-                append(" · ")
-                append(hit.threat.level.name.uppercase())
-                append(" · ")
-                append(
-                    if (hit.insideRegion) {
-                        "region-wide (${hit.threat.oblastName})"
-                    } else {
-                        "${hit.distanceKm.toInt()} km – ${hit.threat.title}"
-                    },
-                )
-            },
+            subject = CinematicShot.Subject.ThreatNearFavorite(hit),
             focus = if (hit.insideRegion) f else GeoPoint((f.lat + t.lat) / 2, (f.lon + t.lon) / 2),
             zoom = zoomForSpan(span),
             threatId = hit.threat.id,
@@ -94,18 +124,14 @@ internal object ShotPlanner {
 
     private fun favoriteClear(favorite: FavoriteLocation, radiusKm: Int) = CinematicShot(
         key = "fav:${favorite.id}",
-        kind = CinematicShot.Kind.FavoriteClear,
-        title = "${favorite.name.uppercase()} · CLEAR",
-        subtitle = "No threats within $radiusKm km",
+        subject = CinematicShot.Subject.FavoriteClear(favorite, radiusKm),
         focus = favorite.point,
         zoom = zoomForSpan(radiusKm * 3.5f),
     )
 
     private fun hotspot(threat: ThreatMarker) = CinematicShot(
         key = "hot:${threat.id}",
-        kind = CinematicShot.Kind.Hotspot,
-        title = "TRACKING · ${threat.title.uppercase()}",
-        subtitle = "${threat.type.label} · ${threat.level.name.uppercase()} · ${threat.oblastName}",
+        subject = CinematicShot.Subject.Hotspot(threat),
         focus = threat.point,
         zoom = zoomForSpan(if (threat.isRegionWide) 320f else 160f),
         threatId = threat.id,
@@ -149,8 +175,10 @@ internal class CinematicDirector(private val start: CinematicShot? = null) {
                 continue
             }
             // A new threat near a point of interest preempts the patrol order.
-            val urgent = list.firstOrNull { it.kind == CinematicShot.Kind.ThreatNearFavorite && it.key != lastKey }
-            val shot = if (urgent != null && currentShot?.kind != CinematicShot.Kind.ThreatNearFavorite) {
+            val urgent = list.firstOrNull {
+                it.subject is CinematicShot.Subject.ThreatNearFavorite && it.key != lastKey
+            }
+            val shot = if (urgent != null && currentShot?.subject !is CinematicShot.Subject.ThreatNearFavorite) {
                 urgent
             } else {
                 list[index % list.size]
@@ -181,7 +209,7 @@ internal class CinematicDirector(private val start: CinematicShot? = null) {
 
     /** Slow push-in while holding on the subject, like a documentary camera. */
     private suspend fun drift(shot: CinematicShot) = coroutineScope {
-        val hold = if (shot.kind == CinematicShot.Kind.ThreatNearFavorite) 7000 else 5000
+        val hold = if (shot.subject is CinematicShot.Subject.ThreatNearFavorite) 7000 else 5000
         val nudge = 0.15f / shot.zoom
         launch { zoom.animateTo(shot.zoom * 1.2f, tween(hold, easing = LinearEasing)) }
         launch { cx.animateTo(cx.value + nudge, tween(hold, easing = LinearEasing)) }
@@ -193,7 +221,7 @@ internal fun rememberCinematicDirector(shots: List<CinematicShot>): CinematicDir
     val preview = LocalInspectionMode.current
     val director = remember {
         // The shot the live director would pick first: a threat near a favorite, else the first in order.
-        val first = shots.firstOrNull { it.kind == CinematicShot.Kind.ThreatNearFavorite } ?: shots.firstOrNull()
+        val first = shots.firstOrNull { it.subject is CinematicShot.Subject.ThreatNearFavorite } ?: shots.firstOrNull()
         CinematicDirector(start = if (preview) first else null)
     }
     val latest = rememberUpdatedState(shots)

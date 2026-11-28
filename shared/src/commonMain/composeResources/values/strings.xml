@@ -217,7 +217,7 @@
     <!-- server -->
     <string name="server_state_connecting">connecting…</string>
     <string name="server_state_live">server live</string>
-    <string name="server_state_degraded">server up, its data source is failing</string>
+    <string name="server_state_degraded">server up, data may be stale</string>
     <string name="server_state_offline">no data from the server</string>
 
     <!-- status -->
@@ -232,8 +232,19 @@
     <string name="status_polled_value">every %1$d s</string>
     <string name="status_last_poll">Last poll</string>
     <string name="status_source_error">Source error</string>
-    <string name="status_server_hint">Is the server running? Start it with ./gradlew :mission-control:server:run.</string>
+    <string name="status_server_hint">Is the server running? Start it with ./gradlew :mission-control:server:run, or change its address in Settings.</string>
     <string name="status_show_requests">Show requests</string>
+    <string name="status_show_details">Show server details</string>
+    <string name="status_hide_details">Hide server details</string>
+    <string name="status_source_simulated">SIMULATED</string>
+    <string name="status_source_live">LIVE</string>
+    <string name="status_updated">Updated</string>
+    <string name="status_not_yet">not yet</string>
+    <string name="status_seconds_ago">%1$d s ago</string>
+    <string name="status_minutes_seconds_ago">%1$d min %2$d s ago</string>
+    <string name="status_refresh">Refresh</string>
+    <string name="status_refresh_value">every %1$d s, while the app is open</string>
+    <string name="status_offline_hint">Check your internet connection. The app keeps trying.</string>
 
     <!-- error -->
     <string name="error_unauthorized">The server needs a valid access key (401)</string>
@@ -257,10 +268,10 @@
 
     <!-- map -->
     <string name="map_warning_radius_hint_none">Threats this close to a favorite place raise a warning. Long-press the map to add one.</string>
-    <string name="map_warning_radius_hint_one">You\'re warned when a threat comes this close to your favorite place.</string>
+    <string name="map_warning_radius_hint_one">You're warned when a threat comes this close to your favorite place.</string>
     <string name="map_add_favorite_title">Add this place to favorites?</string>
     <string name="map_outside_ukraine">Outside Ukraine: no alerts are tracked here.</string>
-    <string name="map_add_favorite_hint">You\'ll be warned when a threat comes within %1$d km.</string>
+    <string name="map_add_favorite_hint">You'll be warned when a threat comes within %1$d km.</string>
     <string name="map_add_to_favorites">Add to favorites</string>
     <string name="map_route_stop_label">%1$d. %2$s · ~%3$d min</string>
     <string name="map_prediction_label">%1$s · ~%2$d min</string>
@@ -395,7 +406,7 @@
         <item quantity="other">%1$d active threats</item>
     </plurals>
     <plurals name="map_warning_radius_hint_many">
-        <item quantity="one">You\'re warned when a threat comes this close to any of your %1$d favorite places.</item>
-        <item quantity="other">You\'re warned when a threat comes this close to any of your %1$d favorite places.</item>
+        <item quantity="one">You're warned when a threat comes this close to any of your %1$d favorite places.</item>
+        <item quantity="other">You're warned when a threat comes this close to any of your %1$d favorite places.</item>
     </plurals>
 </resources>

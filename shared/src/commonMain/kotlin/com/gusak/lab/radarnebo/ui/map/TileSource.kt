@@ -1,6 +1,11 @@
 package com.gusak.lab.radarnebo.ui.map
 
 import com.gusak.lab.radarnebo.data.MapBackground
+import org.jetbrains.compose.resources.StringResource
+import radarnebo.shared.generated.resources.Res
+import radarnebo.shared.generated.resources.map_attribution_carto
+import radarnebo.shared.generated.resources.map_attribution_esri
+import radarnebo.shared.generated.resources.map_attribution_nasa
 
 /**
  * A web map tile set (Web Mercator, 256 px tiles) and the credit its terms require. The street maps are Carto's
@@ -10,25 +15,25 @@ import com.gusak.lab.radarnebo.data.MapBackground
  */
 enum class TileSource(
     internal val maxZoom: Int,
-    internal val attribution: String,
+    internal val attribution: StringResource,
     private val template: String,
     /** File extension of bundled tiles. */
     internal val extension: String = "png",
     /** Photographic imagery rather than a drawn map. */
     internal val isImagery: Boolean = false,
 ) {
-    DarkStreets(BUNDLED_MAX_ZOOM, "Map © CARTO, © OpenStreetMap contributors", "bundled:carto-dark"),
-    LightStreets(BUNDLED_MAX_ZOOM, "Map © CARTO, © OpenStreetMap contributors", "bundled:carto-light"),
+    DarkStreets(BUNDLED_MAX_ZOOM, Res.string.map_attribution_carto, "bundled:carto-dark"),
+    LightStreets(BUNDLED_MAX_ZOOM, Res.string.map_attribution_carto, "bundled:carto-light"),
     Satellite(
         18,
-        "Imagery © Esri, Maxar, Earthstar Geographics",
+        Res.string.map_attribution_esri,
         "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
         isImagery = true,
     ),
     // The deepest zoom NASA GIBS serves Black Marble at (NIGHT_MAX_ZOOM in tools/download-map-tiles.py).
     NightSatellite(
         8,
-        "Imagery: NASA Black Marble, via NASA GIBS",
+        Res.string.map_attribution_nasa,
         "bundled:nasa-night",
         extension = "jpg",
         isImagery = true,

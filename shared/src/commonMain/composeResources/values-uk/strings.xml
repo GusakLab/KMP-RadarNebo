@@ -211,13 +211,13 @@
     <string name="status_updated_at">оновлено о %1$s</string>
     <string name="status_reconnecting">Повторне підключення…</string>
     <string name="status_retrying_in">Повтор через %1$d с</string>
-    <string name="status_not_connected">Немає з\'єднання</string>
+    <string name="status_not_connected">Немає зʼєднання</string>
     <string name="status_reconnect">Перепідключитися</string>
 
     <!-- server -->
     <string name="server_state_connecting">підключення…</string>
     <string name="server_state_live">сервер працює</string>
-    <string name="server_state_degraded">сервер працює, але джерело даних збоїть</string>
+    <string name="server_state_degraded">сервер працює, дані можуть бути застарілими</string>
     <string name="server_state_offline">немає даних від сервера</string>
 
     <!-- status -->
@@ -232,8 +232,19 @@
     <string name="status_polled_value">кожні %1$d с</string>
     <string name="status_last_poll">Останнє опитування</string>
     <string name="status_source_error">Помилка джерела</string>
-    <string name="status_server_hint">Чи запущено сервер? Запустіть його командою ./gradlew :mission-control:server:run.</string>
+    <string name="status_server_hint">Чи запущено сервер? Запустіть його командою ./gradlew :mission-control:server:run або змініть його адресу в налаштуваннях.</string>
     <string name="status_show_requests">Показати запити</string>
+    <string name="status_show_details">Показати відомості про сервер</string>
+    <string name="status_hide_details">Приховати відомості про сервер</string>
+    <string name="status_source_simulated">ІМІТАЦІЯ</string>
+    <string name="status_source_live">НАЖИВО</string>
+    <string name="status_updated">Оновлено</string>
+    <string name="status_not_yet">ще ні</string>
+    <string name="status_seconds_ago">%1$d с тому</string>
+    <string name="status_minutes_seconds_ago">%1$d хв %2$d с тому</string>
+    <string name="status_refresh">Оновлення</string>
+    <string name="status_refresh_value">кожні %1$d с, поки застосунок відкритий</string>
+    <string name="status_offline_hint">Перевірте зʼєднання з інтернетом. Застосунок і далі пробує підключитися.</string>
 
     <!-- error -->
     <string name="error_unauthorized">Сервер вимагає дійсний ключ доступу (401)</string>

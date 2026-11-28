@@ -48,10 +48,8 @@ import com.gusak.lab.radarnebo.data.ColorPalette
 import com.gusak.lab.radarnebo.data.MapBackground
 import com.gusak.lab.radarnebo.data.ThemeMode
 import com.gusak.lab.radarnebo.tracking.TargetClassifier
-import com.gusak.lab.radarnebo.tracking.TargetKind
 import com.gusak.lab.radarnebo.tracking.TargetProfile
 import com.gusak.lab.radarnebo.ui.map.TargetIcon
-import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import radarnebo.shared.generated.resources.Res
 import radarnebo.shared.generated.resources.common_add
@@ -67,19 +65,6 @@ import radarnebo.shared.generated.resources.palette_obsidian_plum
 import radarnebo.shared.generated.resources.palette_radar
 import radarnebo.shared.generated.resources.palette_smoked_copper
 import radarnebo.shared.generated.resources.palette_solarized
-import radarnebo.shared.generated.resources.profile_air_defense_role
-import radarnebo.shared.generated.resources.profile_ballistic_missile_role
-import radarnebo.shared.generated.resources.profile_cruise_missile_role
-import radarnebo.shared.generated.resources.profile_gerbera_role
-import radarnebo.shared.generated.resources.profile_guided_bomb_role
-import radarnebo.shared.generated.resources.profile_jet_shahed_role
-import radarnebo.shared.generated.resources.profile_kinzhal_role
-import radarnebo.shared.generated.resources.profile_mig31k_role
-import radarnebo.shared.generated.resources.profile_recon_drone_role
-import radarnebo.shared.generated.resources.profile_shahed_role
-import radarnebo.shared.generated.resources.profile_strategic_bomber_role
-import radarnebo.shared.generated.resources.profile_tactical_aircraft_role
-import radarnebo.shared.generated.resources.profile_unknown_role
 import radarnebo.shared.generated.resources.settings_add_widget
 import radarnebo.shared.generated.resources.settings_add_widget_description
 import radarnebo.shared.generated.resources.settings_category_alerts_tracking
@@ -114,7 +99,6 @@ import radarnebo.shared.generated.resources.settings_widget_refresh_interval_des
 import radarnebo.shared.generated.resources.theme_dark
 import radarnebo.shared.generated.resources.theme_light
 import radarnebo.shared.generated.resources.theme_system
-import radarnebo.shared.generated.resources.threat_air_defense
 import radarnebo.shared.generated.resources.unit_km
 import radarnebo.shared.generated.resources.unit_minutes
 import radarnebo.shared.generated.resources.unit_seconds
@@ -522,43 +506,16 @@ private fun TargetTypeRow(profile: TargetProfile) {
             Text(profile.kind.title(), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
             val speed = profile.cruiseSpeedKmh?.let { stringResource(Res.string.unit_speed_range, it.first, it.last) }
             Text(
-                listOfNotNull(modelName(profile), speed).joinToString(" · "),
+                listOfNotNull(profile.modelTitle(), speed).joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall,
             )
             Text(
-                stringResource(roleRes(profile.kind)),
+                profile.roleTitle(),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
-}
-
-/**
- * A profile's model: a proper name, apart from the air defense and unknown profiles, whose model is a description.
- */
-@Composable
-private fun modelName(profile: TargetProfile): String = when (profile.kind) {
-    TargetKind.AirDefense -> stringResource(Res.string.threat_air_defense)
-    TargetKind.Unknown -> TargetKind.Unknown.title()
-    else -> profile.model
-}
-
-/** What a target of [kind] does, as the legend describes it. Each kind has one profile. */
-private fun roleRes(kind: TargetKind): StringResource = when (kind) {
-    TargetKind.AttackDrone -> Res.string.profile_shahed_role
-    TargetKind.JetDrone -> Res.string.profile_jet_shahed_role
-    TargetKind.DecoyDrone -> Res.string.profile_gerbera_role
-    TargetKind.ReconDrone -> Res.string.profile_recon_drone_role
-    TargetKind.CruiseMissile -> Res.string.profile_cruise_missile_role
-    TargetKind.BallisticMissile -> Res.string.profile_ballistic_missile_role
-    TargetKind.AeroballisticMissile -> Res.string.profile_kinzhal_role
-    TargetKind.GuidedBomb -> Res.string.profile_guided_bomb_role
-    TargetKind.TacticalAircraft -> Res.string.profile_tactical_aircraft_role
-    TargetKind.StrategicBomber -> Res.string.profile_strategic_bomber_role
-    TargetKind.MiG31K -> Res.string.profile_mig31k_role
-    TargetKind.AirDefense -> Res.string.profile_air_defense_role
-    TargetKind.Unknown -> Res.string.profile_unknown_role
 }
 
 @Preview(name = "Settings · dark", widthDp = 420, heightDp = 1000)

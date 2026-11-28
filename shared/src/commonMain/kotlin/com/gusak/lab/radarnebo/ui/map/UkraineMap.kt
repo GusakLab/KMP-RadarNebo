@@ -94,6 +94,10 @@ import com.gusak.lab.radarnebo.ui.RadarTheme
 import com.gusak.lab.radarnebo.ui.formatTime
 import com.gusak.lab.radarnebo.ui.preview.PreviewData
 import kotlinx.coroutines.flow.Flow
+import org.jetbrains.compose.resources.stringResource
+import radarnebo.shared.generated.resources.Res
+import radarnebo.shared.generated.resources.map_prediction_label
+import radarnebo.shared.generated.resources.map_route_stop_label
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
@@ -471,6 +475,7 @@ private class MapScene(
     val trackSmoother: TrackSmoother,
     val cityFader: CityLabelFader,
     val textMeasurer: TextMeasurer,
+    val texts: MapTexts,
     /** IDE previews render only the first frames, so anything that animates in must start finished there. */
     val instantLabels: Boolean,
     val pulse: State<Float>,
@@ -487,6 +492,23 @@ private class MapGlyphs(threats: List<ThreatMarker>, tracks: List<DroneTrack>) {
     fun kindOf(track: DroneTrack): TargetKind = trackKinds[track.id] ?: TargetKind.AttackDrone
     fun kindOf(marker: ThreatMarker): TargetKind = markerKinds[marker.id] ?: TargetKind.Unknown
 }
+
+/**
+ * The labels the map draws, in the device's language: resource templates resolved in composition, as drawing
+ * can't read resources, and filled in with [fill] while drawing.
+ */
+private class MapTexts(
+    /** "%1$d. %2$s · ~%3$d min": a stop's number, place and minutes away. */
+    val routeStop: String,
+    /** "%1$s · ~%2$d min": the place a target is heading for and minutes away. */
+    val prediction: String,
+)
+
+/** This template with its `%1$d` and `%1$s` placeholders replaced by [args], as stringResource does. */
+private fun String.fill(vararg args: Any): String =
+    Placeholder.replace(this) { args[it.groupValues[1].toInt() - 1].toString() }
+
+private val Placeholder = Regex("""%(\d+)\$[ds]""")
 
 /** City names are measured once, on first show, and recoloured per theme when drawn. */
 private class CityLabels(private val textMeasurer: TextMeasurer) {
@@ -536,6 +558,10 @@ private fun rememberMapScene(
         trackSmoother = remember { TrackSmoother() },
         cityFader = remember { CityLabelFader() },
         textMeasurer = textMeasurer,
+        texts = MapTexts(
+            routeStop = stringResource(Res.string.map_route_stop_label),
+            prediction = stringResource(Res.string.map_prediction_label),
+        ),
         instantLabels = inspectionMode,
         pulse = transition.animateFloat(0f, 1f, infiniteRepeatable(tween(1800, easing = LinearEasing))),
         blink = transition.animateFloat(0.35f, 1f, infiniteRepeatable(tween(700), RepeatMode.Reverse)),
@@ -687,10 +713,9 @@ private fun DrawScope.drawFocusedCourses(scene: MapScene, visibleTracks: List<Tr
         visibleTracks.filter { content.isFocused(it.track) }.forEach { (track, position) ->
             val flight = Flight(scene.camera, scene.glyphs.kindOf(track).typicalAltitudeM)
             if (track.id == content.selectedTrackId) {
-                drawPredictedRoute(track, position, now, places, flight, scene.colors, scene.textMeasurer)
+                drawPredictedRoute(track, position, now, places, flight, scene)
             } else {
-                TrackPredictor.predict(track, now, places)
-                    ?.let { drawPrediction(position, it, flight, scene.colors, scene.textMeasurer) }
+                TrackPredictor.predict(track, now, places)?.let { drawPrediction(position, it, flight, scene) }
             }
         }
     }
@@ -1019,9 +1044,9 @@ private fun DrawScope.drawPredictedRoute(
     now: Long,
     places: List<Place>,
     flight: Flight,
-    colors: RadarColors,
-    textMeasurer: TextMeasurer,
+    scene: MapScene,
 ) {
+    val colors = scene.colors
     drawForecastCone(track, flight, colors.warning)
     val route = TrackPredictor.route(track, now, places)
     val horizon = (route.lastOrNull()?.distanceKm?.plus(25.0) ?: 60.0).coerceAtMost(TrackPredictor.ROUTE_HORIZON_KM)
@@ -1036,8 +1061,8 @@ private fun DrawScope.drawPredictedRoute(
         // Stops a few km apart (a favorite inside a city) would print over each other; the panel lists them all.
         if (lastLabelled?.let { GeoMath.distanceKm(it, stop.place.point) < 6.0 } == true) return@forEachIndexed
         lastLabelled = stop.place.point
-        val label = textMeasurer.measure(
-            "${index + 1}. ${stop.place.name} · ~${stop.etaMinutes} min",
+        val label = scene.textMeasurer.measure(
+            scene.texts.routeStop.fill(index + 1, stop.place.name, stop.etaMinutes),
             TextStyle(color = colors.onWarning, fontSize = 11.sp, fontWeight = FontWeight.Bold),
         )
         // Alternate above/below the course line so neighbouring labels don't collide.
@@ -1084,9 +1109,9 @@ private fun DrawScope.drawPrediction(
     position: InterpolatedPosition,
     prediction: ArrivalPrediction,
     flight: Flight,
-    colors: RadarColors,
-    textMeasurer: TextMeasurer,
+    scene: MapScene,
 ) {
+    val colors = scene.colors
     val from = inFlight(position.point, flight)
     val to = flight.camera.toScreen(MapProjection.toWorld(prediction.place.point), size)
     val color = colors.warning
@@ -1096,9 +1121,8 @@ private fun DrawScope.drawPrediction(
     if (length > ring * 2) drawCourseArrow(from, to - (to - from) * (ring / length), color)
     drawCircle(color, ring, to, style = Stroke(2.dp.toPx()))
     drawCircle(color, 2.5.dp.toPx(), to)
-    val text = "${prediction.place.name} · ~${prediction.etaMinutes} min"
-    val label = textMeasurer.measure(
-        text,
+    val label = scene.textMeasurer.measure(
+        scene.texts.prediction.fill(prediction.place.name, prediction.etaMinutes),
         TextStyle(color = colors.onWarning, fontSize = 11.sp, fontWeight = FontWeight.Bold),
     )
     drawWarningChip(label, Offset(to.x - label.size.width / 2, to.y + 10.dp.toPx()), colors)

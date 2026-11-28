@@ -110,8 +110,64 @@ import com.gusak.lab.radarnebo.ui.map.TileSource
 import com.gusak.lab.radarnebo.ui.map.UkraineMap
 import com.gusak.lab.radarnebo.ui.map.groundUnder
 import com.gusak.lab.radarnebo.ui.map.rememberCinematicDirector
+import com.gusak.lab.radarnebo.ui.map.subtitle
+import com.gusak.lab.radarnebo.ui.map.title
 import com.gusak.lab.radarnebo.ui.preview.PreviewData
 import kotlinx.coroutines.delay
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
+import radarnebo.shared.generated.resources.Res
+import radarnebo.shared.generated.resources.common_cancel
+import radarnebo.shared.generated.resources.common_close
+import radarnebo.shared.generated.resources.common_done
+import radarnebo.shared.generated.resources.common_name
+import radarnebo.shared.generated.resources.map_add_favorite_hint
+import radarnebo.shared.generated.resources.map_add_favorite_title
+import radarnebo.shared.generated.resources.map_add_to_favorites
+import radarnebo.shared.generated.resources.map_cinematic_patrol
+import radarnebo.shared.generated.resources.map_cinematic_poi_alerts
+import radarnebo.shared.generated.resources.map_cinematic_shot
+import radarnebo.shared.generated.resources.map_favorite_clear_within
+import radarnebo.shared.generated.resources.map_favorite_hit_distance
+import radarnebo.shared.generated.resources.map_favorite_hit_region_wide
+import radarnebo.shared.generated.resources.map_outside_ukraine
+import radarnebo.shared.generated.resources.map_proximity_distance
+import radarnebo.shared.generated.resources.map_proximity_region_wide
+import radarnebo.shared.generated.resources.map_threats_near_you
+import radarnebo.shared.generated.resources.map_warning_radius_hint_many
+import radarnebo.shared.generated.resources.map_warning_radius_hint_none
+import radarnebo.shared.generated.resources.map_warning_radius_hint_one
+import radarnebo.shared.generated.resources.server_state_connecting
+import radarnebo.shared.generated.resources.server_state_degraded
+import radarnebo.shared.generated.resources.server_state_live
+import radarnebo.shared.generated.resources.server_state_offline
+import radarnebo.shared.generated.resources.settings_warning_radius
+import radarnebo.shared.generated.resources.status_drone_threat_count
+import radarnebo.shared.generated.resources.status_hide_details
+import radarnebo.shared.generated.resources.status_minutes_seconds_ago
+import radarnebo.shared.generated.resources.status_not_connected
+import radarnebo.shared.generated.resources.status_not_yet
+import radarnebo.shared.generated.resources.status_offline_hint
+import radarnebo.shared.generated.resources.status_reconnect
+import radarnebo.shared.generated.resources.status_reconnecting
+import radarnebo.shared.generated.resources.status_refresh
+import radarnebo.shared.generated.resources.status_refresh_value
+import radarnebo.shared.generated.resources.status_retrying_in
+import radarnebo.shared.generated.resources.status_seconds_ago
+import radarnebo.shared.generated.resources.status_server_hint
+import radarnebo.shared.generated.resources.status_show_details
+import radarnebo.shared.generated.resources.status_show_requests
+import radarnebo.shared.generated.resources.status_showing
+import radarnebo.shared.generated.resources.status_simulated
+import radarnebo.shared.generated.resources.status_source
+import radarnebo.shared.generated.resources.status_source_live
+import radarnebo.shared.generated.resources.status_source_simulated
+import radarnebo.shared.generated.resources.status_threat_count
+import radarnebo.shared.generated.resources.status_updated
+import radarnebo.shared.generated.resources.status_updated_at
+import radarnebo.shared.generated.resources.time_hours_minutes_ago
+import radarnebo.shared.generated.resources.unit_km
 import kotlin.math.roundToInt
 import kotlin.time.Clock
 import kotlin.time.Instant
@@ -657,7 +713,7 @@ private fun BoxScope.RadiusLayer(data: MapScreenData, screen: MapScreenState, ac
 @Composable
 private fun BoxScope.MapCredit(source: TileSource, bottomInset: Dp) {
     Text(
-        source.attribution,
+        stringResource(source.attribution),
         Modifier.align(Alignment.BottomStart)
             .padding(start = 8.dp, bottom = bottomInset + 4.dp)
             .background(radarColors.overlay, RoundedCornerShape(4.dp))
@@ -725,7 +781,7 @@ private fun CinematicMap(
     }
     val director = rememberCinematicDirector(shots)
     val shot = director.currentShot
-    val danger = shot?.kind == CinematicShot.Kind.ThreatNearFavorite
+    val danger = shot?.subject is CinematicShot.Subject.ThreatNearFavorite
     val letterbox by animateDpAsState(if (danger) 64.dp else 44.dp)
 
     Box(Modifier.fillMaxSize()) {
@@ -750,7 +806,7 @@ private fun CinematicMap(
         )
         Letterbox(letterbox, data.bottomInset, danger)
         if (shot != null) {
-            val caption = ShotCaption(shot, danger, "SHOT ${director.shotIndex + 1}/${director.shotCount}", state)
+            val caption = ShotCaption(shot, danger, director.shotIndex + 1, director.shotCount, state.proximity.size)
             ShotCaptionCard(caption, Modifier.align(Alignment.BottomStart), bottom = letterbox + data.bottomInset)
         }
     }
@@ -774,10 +830,17 @@ private fun BoxScope.Letterbox(height: Dp, bottomInset: Dp, danger: Boolean) {
     }
 }
 
-/** The caption under a cinematic shot: its title and subtitle, which shot it is and how many alerts there are. */
-private class ShotCaption(val shot: CinematicShot, val danger: Boolean, val counter: String, state: UiState) {
-    val status: String = if (state.proximity.isEmpty()) "PATROL" else "${state.proximity.size} POI ALERT(S)"
-}
+/**
+ * The caption under a cinematic shot: its title and subtitle, which shot it is ([number] of [count]) and how many
+ * favorites have a threat near them ([alerts]).
+ */
+private class ShotCaption(
+    val shot: CinematicShot,
+    val danger: Boolean,
+    val number: Int,
+    val count: Int,
+    val alerts: Int,
+)
 
 @Composable
 private fun ShotCaptionCard(caption: ShotCaption, modifier: Modifier, bottom: Dp) {
@@ -787,16 +850,26 @@ private fun ShotCaptionCard(caption: ShotCaption, modifier: Modifier, bottom: Dp
             .background(radarColors.overlay, RoundedCornerShape(10.dp))
             .padding(horizontal = 12.dp, vertical = 8.dp),
     ) {
+        val status = if (caption.alerts == 0) {
+            stringResource(Res.string.map_cinematic_patrol)
+        } else {
+            pluralStringResource(Res.plurals.map_cinematic_poi_alerts, caption.alerts, caption.alerts)
+        }
         Text(
-            caption.shot.title,
+            caption.shot.title(),
             color = if (caption.danger) radarColors.dangerText else radarColors.okText,
             fontFamily = FontFamily.Monospace,
             fontWeight = FontWeight.Bold,
             fontSize = 18.sp,
         )
-        Text(caption.shot.subtitle, color = radarColors.onOverlay, fontFamily = FontFamily.Monospace, fontSize = 13.sp)
         Text(
-            "${caption.counter} · ${caption.status}",
+            caption.shot.subtitle(),
+            color = radarColors.onOverlay,
+            fontFamily = FontFamily.Monospace,
+            fontSize = 13.sp,
+        )
+        Text(
+            stringResource(Res.string.map_cinematic_shot, caption.number, caption.count, status),
             color = radarColors.onOverlayMuted,
             fontFamily = FontFamily.Monospace,
             fontSize = 11.sp,
@@ -819,17 +892,17 @@ private fun StatusStrip(
 ) {
     val server = ServerState.of(state)
     val debug = actions.onOpenRequests != null
-    val text = buildString {
-        if (state.simulated) append("SIMULATED DATA · not the real situation · ")
-        append("${state.threats.size} ${if (state.settings.dronesOnly) "drone threats" else "threats"}")
-        if (state.threats.size > state.mapThreats.size) append(" (showing ${state.mapThreats.size})")
-        state.lastUpdated?.let { append(" · updated ${formatTime(it)}") }
-    }
+    val text = statusText(state)
     Row(
         Modifier
             .clip(RoundedCornerShape(8.dp))
             .background(radarColors.overlay)
-            .clickable(onClickLabel = if (expanded) "Hide server details" else "Show server details", onClick = onClick)
+            .clickable(
+                onClickLabel = stringResource(
+                    if (expanded) Res.string.status_hide_details else Res.string.status_show_details,
+                ),
+                onClick = onClick,
+            )
             .animateContentSize()
             .padding(horizontal = 10.dp, vertical = 6.dp),
     ) {
@@ -838,7 +911,7 @@ private fun StatusStrip(
         Spacer(Modifier.width(8.dp))
         Column {
             Text(text, color = radarColors.onOverlay, fontSize = 12.sp)
-            Text(server.label, color = server.color(), fontSize = 11.sp)
+            Text(stringResource(server.label), color = server.color(), fontSize = 11.sp)
             if (debug) state.error?.let { Text(it, color = radarColors.dangerText, fontSize = 12.sp) }
             if (server == ServerState.Offline) ReconnectRow(state, actions.onReconnect, clock)
             if (expanded) ServerDetails(state, server, actions.onOpenRequests, clock)
@@ -846,33 +919,62 @@ private fun StatusStrip(
     }
 }
 
+/** "12 threats (showing 9) · updated 14:05", led by a warning when the data is simulated. */
+@Composable
+private fun statusText(state: UiState): String {
+    val count = state.threats.size
+    val threats = pluralStringResource(
+        if (state.settings.dronesOnly) Res.plurals.status_drone_threat_count else Res.plurals.status_threat_count,
+        count,
+        count,
+    )
+    val showing = if (count > state.mapThreats.size) {
+        " " + stringResource(Res.string.status_showing, state.mapThreats.size)
+    } else {
+        ""
+    }
+    return listOfNotNull(
+        if (state.simulated) stringResource(Res.string.status_simulated) else null,
+        threats + showing,
+        state.lastUpdated?.let { stringResource(Res.string.status_updated_at, formatTime(it)) },
+    ).joinToString(" · ")
+}
+
 /** What the expanded strip adds: where the data comes from, how fresh it is and how often it is refreshed. */
 @Composable
 private fun ServerDetails(state: UiState, server: ServerState, onOpenRequests: (() -> Unit)?, clock: () -> Long) {
     Column(Modifier.padding(top = 6.dp).widthIn(max = 320.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         state.serverHealth?.let { health ->
+            val source = if (health.simulated) Res.string.status_source_simulated else Res.string.status_source_live
             StatusLine(
-                "Source",
-                if (health.simulated) "SIMULATED" else "LIVE",
+                stringResource(Res.string.status_source),
+                stringResource(source),
                 if (health.simulated) radarColors.warningText else radarColors.okText,
             )
         }
-        StatusLine("Updated", state.lastUpdated?.let { rememberAgo(it, clock) } ?: "not yet")
-        StatusLine("Refresh", "every ${state.settings.pollSeconds} s, while the app is open")
+        StatusLine(
+            stringResource(Res.string.status_updated),
+            state.lastUpdated?.let { rememberAgo(it, clock) } ?: stringResource(Res.string.status_not_yet),
+        )
+        StatusLine(
+            stringResource(Res.string.status_refresh),
+            stringResource(Res.string.status_refresh_value, state.settings.pollSeconds),
+        )
         if (server == ServerState.Offline) {
             Text(
-                if (onOpenRequests != null) {
-                    "Is the server running? Start it with ./gradlew :mission-control:server:run, or change its " +
-                        "address in Settings."
-                } else {
-                    "Check your internet connection. The app keeps trying."
-                },
+                stringResource(
+                    if (onOpenRequests != null) Res.string.status_server_hint else Res.string.status_offline_hint,
+                ),
                 color = radarColors.onOverlayMuted,
                 fontSize = 11.sp,
             )
         }
         if (onOpenRequests != null) {
-            StripButton("Show requests", Modifier.padding(top = 2.dp), onClick = onOpenRequests)
+            StripButton(
+                stringResource(Res.string.status_show_requests),
+                Modifier.padding(top = 2.dp),
+                onClick = onOpenRequests,
+            )
         }
     }
 }
@@ -893,15 +995,15 @@ private fun ReconnectRow(state: UiState, onReconnect: () -> Unit, clock: () -> L
     Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(
             when {
-                trying -> "Reconnecting…"
-                secondsLeft != null -> "Retrying in ${secondsLeft}s"
-                else -> "Not connected"
+                trying -> stringResource(Res.string.status_reconnecting)
+                secondsLeft != null -> stringResource(Res.string.status_retrying_in, secondsLeft)
+                else -> stringResource(Res.string.status_not_connected)
             },
             color = radarColors.onOverlayMuted,
             fontSize = 11.sp,
         )
         Spacer(Modifier.width(10.dp))
-        StripButton("Reconnect", enabled = !trying, onClick = onReconnect)
+        StripButton(stringResource(Res.string.status_reconnect), enabled = !trying, onClick = onReconnect)
     }
 }
 
@@ -923,12 +1025,12 @@ private fun StripButton(label: String, modifier: Modifier = Modifier, enabled: B
 }
 
 /** The app's view of its server, shown by the status strip's dot and label. */
-private enum class ServerState(val label: String) {
-    Connecting("connecting…"),
-    Live("server live"),
+private enum class ServerState(val label: StringResource) {
+    Connecting(Res.string.server_state_connecting),
+    Live(Res.string.server_state_live),
     /** The server answers but cannot refresh its own data; it keeps serving the last data. */
-    Degraded("server up, data may be stale"),
-    Offline("no data from the server");
+    Degraded(Res.string.server_state_degraded),
+    Offline(Res.string.server_state_offline);
 
     @Composable
     fun color() = when (this) {
@@ -960,9 +1062,9 @@ private fun rememberAgo(instant: Instant, clock: () -> Long): String {
     }
     val seconds = (now - instant).inWholeSeconds.coerceAtLeast(0)
     return when {
-        seconds < 60 -> "$seconds s ago"
-        seconds < 3_600 -> "${seconds / 60} min ${seconds % 60} s ago"
-        else -> "${seconds / 3_600} h ${seconds % 3_600 / 60} min ago"
+        seconds < 60 -> stringResource(Res.string.status_seconds_ago, seconds)
+        seconds < 3_600 -> stringResource(Res.string.status_minutes_seconds_ago, seconds / 60, seconds % 60)
+        else -> stringResource(Res.string.time_hours_minutes_ago, seconds / 3_600, seconds % 3_600 / 60)
     }
 }
 
@@ -980,11 +1082,19 @@ private fun ProximityBanner(state: UiState) {
     // Darker than the alert red, so white text on it stays readable in every palette.
     Card(colors = CardDefaults.cardColors(containerColor = lerp(radarColors.danger, Color.Black, 0.35f))) {
         Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text("Threats near your locations", fontWeight = FontWeight.Bold, color = Color.White)
+            Text(stringResource(Res.string.map_threats_near_you), fontWeight = FontWeight.Bold, color = Color.White)
             state.proximity.take(3).forEach { hit ->
                 Text(
-                    "${hit.favorite.name}: ${hit.threat.type.label} – " +
-                        if (hit.insideRegion) "region-wide alert" else "${hit.distanceKm.toInt()} km",
+                    if (hit.insideRegion) {
+                        stringResource(Res.string.map_proximity_region_wide, hit.favorite.name, hit.threat.type.title())
+                    } else {
+                        stringResource(
+                            Res.string.map_proximity_distance,
+                            hit.favorite.name,
+                            hit.threat.type.title(),
+                            hit.distanceKm.toInt(),
+                        )
+                    },
                     color = Color.White,
                     fontSize = 13.sp,
                 )
@@ -1008,17 +1118,24 @@ private fun SelectionCard(selection: MapSelection, state: UiState, onDismiss: ()
                     val hit = state.proximity.firstOrNull { it.favorite.id == f.id }
                     Text(f.name, style = MaterialTheme.typography.titleMedium)
                     Text(
-                        if (hit == null) {
-                            "Clear within ${state.settings.proximityRadiusKm} km"
-                        } else {
-                            "${hit.threat.type.label} – " +
-                                if (hit.insideRegion) "region-wide" else "${hit.distanceKm.toInt()} km away"
+                        when {
+                            hit == null ->
+                                stringResource(Res.string.map_favorite_clear_within, state.settings.proximityRadiusKm)
+                            hit.insideRegion ->
+                                stringResource(Res.string.map_favorite_hit_region_wide, hit.threat.type.title())
+                            else -> stringResource(
+                                Res.string.map_favorite_hit_distance,
+                                hit.threat.type.title(),
+                                hit.distanceKm.toInt(),
+                            )
                         },
                         color = if (hit == null) radarColors.okText else radarColors.dangerText,
                     )
                 }
             }
-            TextButton(onClick = onDismiss, modifier = Modifier.align(Alignment.End)) { Text("Close") }
+            TextButton(onClick = onDismiss, modifier = Modifier.align(Alignment.End)) {
+                Text(stringResource(Res.string.common_close))
+            }
         }
     }
 }
@@ -1043,21 +1160,28 @@ private fun RadiusCard(
     ) {
         Column(Modifier.padding(start = 16.dp, top = 6.dp, end = 8.dp, bottom = 10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Warning radius", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                 Text(
-                    "$radiusKm km",
+                    stringResource(Res.string.settings_warning_radius),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.weight(1f),
+                )
+                Text(
+                    stringResource(Res.string.unit_km, radiusKm),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.primary,
                 )
-                TextButton(onClick = onClose) { Text("Done") }
+                TextButton(onClick = onClose) { Text(stringResource(Res.string.common_done)) }
             }
             Column(Modifier.padding(end = 8.dp)) {
                 Text(
                     when (favoriteCount) {
-                        0 -> "Threats this close to a favorite place raise a warning. Long-press the map to add one."
-                        1 -> "You're warned when a threat comes this close to your favorite place."
-                        else -> "You're warned when a threat comes this close to any of your $favoriteCount " +
-                            "favorite places."
+                        0 -> stringResource(Res.string.map_warning_radius_hint_none)
+                        1 -> stringResource(Res.string.map_warning_radius_hint_one)
+                        else -> pluralStringResource(
+                            Res.plurals.map_warning_radius_hint_many,
+                            favoriteCount,
+                            favoriteCount,
+                        )
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1071,7 +1195,7 @@ private fun RadiusCard(
                                 onPreview(km)
                                 onCommit()
                             },
-                            label = { Text("$km km") },
+                            label = { Text(stringResource(Res.string.unit_km, km)) },
                         )
                     }
                 }
@@ -1102,9 +1226,10 @@ private fun AddFavoriteCard(
     onDismiss: () -> Unit,
 ) {
     val place = remember(point) { describePlace(point) }
+    val suggestedName = place.localizedName()
     // The suggestion starts selected, so typing replaces it and Enter accepts it.
-    var name by rememberSaveable(point, stateSaver = TextFieldValue.Saver) {
-        mutableStateOf(TextFieldValue(place.suggestedName, TextRange(0, place.suggestedName.length)))
+    var name by rememberSaveable(point, suggestedName, stateSaver = TextFieldValue.Saver) {
+        mutableStateOf(TextFieldValue(suggestedName, TextRange(0, suggestedName.length)))
     }
     val canAdd = name.text.isNotBlank()
     val confirm = { if (canAdd) onConfirm(name.text) }
@@ -1120,13 +1245,15 @@ private fun AddFavoriteCard(
             Spacer(Modifier.height(8.dp))
             FavoriteNameField(point, name, onNameChange = { name = it }, onConfirm = confirm, onDismiss = onDismiss)
             Text(
-                "You'll be warned when a threat comes within $proximityRadiusKm km.",
+                stringResource(Res.string.map_add_favorite_hint, proximityRadiusKm),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Row(Modifier.align(Alignment.End)) {
-                TextButton(onClick = onDismiss) { Text("Cancel") }
-                TextButton(onClick = confirm, enabled = canAdd) { Text("Add to favorites") }
+                TextButton(onClick = onDismiss) { Text(stringResource(Res.string.common_cancel)) }
+                TextButton(onClick = confirm, enabled = canAdd) {
+                    Text(stringResource(Res.string.map_add_to_favorites))
+                }
             }
         }
     }
@@ -1135,8 +1262,8 @@ private fun AddFavoriteCard(
 /** What and where the long-pressed spot is, and a warning when it is outside Ukraine. */
 @Composable
 private fun PlaceDescription(point: GeoPoint, place: PlaceSummary) {
-    Text("Add this place to favorites?", style = MaterialTheme.typography.titleMedium)
-    Text(place.where, style = MaterialTheme.typography.bodyMedium)
+    Text(stringResource(Res.string.map_add_favorite_title), style = MaterialTheme.typography.titleMedium)
+    Text(place.localizedWhere(), style = MaterialTheme.typography.bodyMedium)
     Text(
         "${formatCoord(point.lat)}, ${formatCoord(point.lon)}",
         style = MaterialTheme.typography.bodySmall,
@@ -1144,7 +1271,7 @@ private fun PlaceDescription(point: GeoPoint, place: PlaceSummary) {
     )
     if (!place.inUkraine) {
         Text(
-            "Outside Ukraine: no alerts are tracked here.",
+            stringResource(Res.string.map_outside_ukraine),
             style = MaterialTheme.typography.bodySmall,
             color = LocalRadarColors.current.warning,
         )
@@ -1165,7 +1292,7 @@ private fun FavoriteNameField(
     OutlinedTextField(
         value = name,
         onValueChange = onNameChange,
-        label = { Text("Name") },
+        label = { Text(stringResource(Res.string.common_name)) },
         singleLine = true,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
         keyboardActions = KeyboardActions(onDone = { onConfirm() }),

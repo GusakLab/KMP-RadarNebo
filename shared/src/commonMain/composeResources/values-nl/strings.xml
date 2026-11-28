@@ -190,6 +190,11 @@
     <string name="settings_targets_timeline_description">Doelen en dreigingen tonen die binnen deze tijd zijn gemeld; doelen die nog vliegen worden altijd getoond.</string>
     <string name="settings_refresh_interval">Vernieuwingsinterval</string>
     <string name="settings_refresh_interval_description">De server ververst zijn gegevens elke 10–15 s; sneller opvragen kost alleen meer batterij.</string>
+    <string name="settings_category_widget">Widget op het startscherm</string>
+    <string name="settings_add_widget">Widget toevoegen</string>
+    <string name="settings_add_widget_description">Luchtalarmen, doelen in de lucht en de aantallen van vandaag op je startscherm.</string>
+    <string name="settings_widget_refresh_interval">Vernieuwingsinterval widget</string>
+    <string name="settings_widget_refresh_interval_description">Hoe vaak de widget ververst terwijl het scherm aan is. Hij wekt de telefoon nooit.</string>
     <string name="settings_connection">Verbinding</string>
     <string name="settings_request_inspector">Verzoekinspector</string>
     <string name="settings_request_inspector_description">Elk verzoek dat de app naar de server stuurt en de JSON die terugkomt.</string>
@@ -344,6 +349,7 @@
     <string name="inspector_description">Elk verzoek van deze app aan de server, nieuwste eerst, met het antwoord.</string>
     <string name="inspector_filter_by_url">Filteren op URL</string>
     <string name="inspector_clear">Wissen</string>
+    <string name="inspector_all">Alle (%1$d)</string>
     <string name="inspector_from_clients">Van clients (%1$d)</string>
     <string name="inspector_upstream">Upstream (%1$d)</string>
     <string name="inspector_empty">Nog geen verzoeken.</string>
@@ -363,6 +369,8 @@
     <string name="inspector_request_headers">Verzoekheaders</string>
     <string name="inspector_response_headers">Antwoordheaders</string>
     <string name="inspector_response_body">Antwoordbody</string>
+    <string name="inspector_copy">Naar klembord kopiëren</string>
+    <string name="inspector_copied">Gekopieerd ✓</string>
 
     <!-- plurals -->
     <plurals name="targets_reports">

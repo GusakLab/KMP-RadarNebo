@@ -63,6 +63,39 @@ import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
+import org.jetbrains.compose.resources.stringResource
+import radarnebo.shared.generated.resources.Res
+import radarnebo.shared.generated.resources.common_error
+import radarnebo.shared.generated.resources.common_none
+import radarnebo.shared.generated.resources.inspector_all
+import radarnebo.shared.generated.resources.inspector_back
+import radarnebo.shared.generated.resources.inspector_body
+import radarnebo.shared.generated.resources.inspector_clear
+import radarnebo.shared.generated.resources.inspector_client
+import radarnebo.shared.generated.resources.inspector_content_type
+import radarnebo.shared.generated.resources.inspector_copied
+import radarnebo.shared.generated.resources.inspector_copy
+import radarnebo.shared.generated.resources.inspector_description
+import radarnebo.shared.generated.resources.inspector_direction
+import radarnebo.shared.generated.resources.inspector_direction_incoming
+import radarnebo.shared.generated.resources.inspector_direction_outgoing
+import radarnebo.shared.generated.resources.inspector_duration
+import radarnebo.shared.generated.resources.inspector_empty
+import radarnebo.shared.generated.resources.inspector_filter_by_url
+import radarnebo.shared.generated.resources.inspector_from_clients
+import radarnebo.shared.generated.resources.inspector_no_match
+import radarnebo.shared.generated.resources.inspector_request_headers
+import radarnebo.shared.generated.resources.inspector_response_body
+import radarnebo.shared.generated.resources.inspector_response_headers
+import radarnebo.shared.generated.resources.inspector_select_hint
+import radarnebo.shared.generated.resources.inspector_status_error
+import radarnebo.shared.generated.resources.inspector_time
+import radarnebo.shared.generated.resources.inspector_title
+import radarnebo.shared.generated.resources.inspector_upstream
+import radarnebo.shared.generated.resources.inspector_user_agent
+import radarnebo.shared.generated.resources.unit_bytes
+import radarnebo.shared.generated.resources.unit_kilobytes
+import radarnebo.shared.generated.resources.unit_ms
 
 /**
  * A list of HTTP exchanges with their details: headers and the response body, pretty-printed when it is JSON.
@@ -127,7 +160,7 @@ private fun SideBySide(list: @Composable (Modifier) -> Unit, selected: HttpExcha
                 ExchangeDetail(selected, onBack = null)
             } else {
                 Text(
-                    "Select a request to see its details.",
+                    stringResource(Res.string.inspector_select_hint),
                     Modifier.padding(24.dp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -147,7 +180,7 @@ private fun ExchangeList(
 ) {
     if (shown.isEmpty()) {
         Text(
-            if (all.isEmpty()) "No requests yet." else "No requests match.",
+            stringResource(if (all.isEmpty()) Res.string.inspector_empty else Res.string.inspector_no_match),
             Modifier.padding(16.dp),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -172,11 +205,11 @@ private fun FilterRow(query: String, onQueryChange: (String) -> Unit, onClear: (
         OutlinedTextField(
             query,
             onValueChange = onQueryChange,
-            placeholder = { Text("Filter by URL") },
+            placeholder = { Text(stringResource(Res.string.inspector_filter_by_url)) },
             singleLine = true,
             modifier = Modifier.weight(1f),
         )
-        TextButton(onClick = onClear) { Text("Clear") }
+        TextButton(onClick = onClear) { Text(stringResource(Res.string.inspector_clear)) }
     }
 }
 
@@ -193,17 +226,17 @@ private fun DirectionChips(
         FilterChip(
             direction == null,
             onClick = { onDirectionChange(null) },
-            label = { Text("All (${exchanges.size})") },
+            label = { Text(stringResource(Res.string.inspector_all, exchanges.size)) },
         )
         FilterChip(
             direction == HttpExchange.Direction.Incoming,
             onClick = { onDirectionChange(HttpExchange.Direction.Incoming) },
-            label = { Text("From clients ($incoming)") },
+            label = { Text(stringResource(Res.string.inspector_from_clients, incoming)) },
         )
         FilterChip(
             direction == HttpExchange.Direction.Outgoing,
             onClick = { onDirectionChange(HttpExchange.Direction.Outgoing) },
-            label = { Text("Upstream ($outgoing)") },
+            label = { Text(stringResource(Res.string.inspector_upstream, outgoing)) },
         )
     }
 }
@@ -241,8 +274,11 @@ private fun ExchangeRow(exchange: HttpExchange, selected: Boolean, showDirection
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                listOfNotNull(exchange.host ?: exchange.remoteAddress, "${exchange.durationMs} ms", bodySize(exchange))
-                    .joinToString(" · "),
+                listOfNotNull(
+                    exchange.host ?: exchange.remoteAddress,
+                    stringResource(Res.string.unit_ms, exchange.durationMs),
+                    bodySize(exchange),
+                ).joinToString(" · "),
                 fontSize = 11.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
@@ -263,7 +299,7 @@ private fun StatusBadge(exchange: HttpExchange) {
         else -> colors.okText
     }
     Text(
-        status?.toString() ?: "ERR",
+        status?.toString() ?: stringResource(Res.string.inspector_status_error),
         Modifier
             .background(color.copy(alpha = STATUS_TINT), RoundedCornerShape(4.dp))
             .padding(horizontal = 6.dp, vertical = 1.dp),
@@ -274,8 +310,14 @@ private fun StatusBadge(exchange: HttpExchange) {
     )
 }
 
-private fun bodySize(exchange: HttpExchange) = exchange.responseBody?.length?.let { chars ->
-    if (chars < 1024) "$chars B" else "${(chars / 102.4).toInt() / 10.0} KB"
+/** The response body's size, "512 B" or "1.5 KB", or null without a body. */
+@Composable
+private fun bodySize(exchange: HttpExchange): String? = exchange.responseBody?.length?.let { chars ->
+    if (chars < 1024) {
+        stringResource(Res.string.unit_bytes, chars)
+    } else {
+        stringResource(Res.string.unit_kilobytes, "${(chars / 102.4).toInt() / 10.0}")
+    }
 }
 
 @Composable
@@ -286,7 +328,7 @@ private fun ExchangeDetail(exchange: HttpExchange, onBack: (() -> Unit)?) {
     SelectionContainer {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp)) {
             item {
-                if (onBack != null) TextButton(onClick = onBack) { Text("← Requests") }
+                if (onBack != null) TextButton(onClick = onBack) { Text(stringResource(Res.string.inspector_back)) }
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -301,14 +343,14 @@ private fun ExchangeDetail(exchange: HttpExchange, onBack: (() -> Unit)?) {
                     modifier = Modifier.padding(vertical = 6.dp),
                 )
                 ExchangeFacts(exchange)
-                Section("Request headers")
+                Section(stringResource(Res.string.inspector_request_headers))
                 Headers(exchange.requestHeaders)
-                Section("Response headers")
+                Section(stringResource(Res.string.inspector_response_headers))
                 Headers(exchange.responseHeaders)
-                Section("Response body") {
+                Section(stringResource(Res.string.inspector_response_body)) {
                     if (pretty != null) CopyButton(pretty)
                 }
-                if (body.isEmpty()) Text("(none)", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
+                if (body.isEmpty()) NoneText()
             }
             itemsIndexed(body) { _, line ->
                 Row(Modifier.horizontalScroll(rememberScrollState())) {
@@ -327,17 +369,23 @@ private fun ExchangeDetail(exchange: HttpExchange, onBack: (() -> Unit)?) {
 /** When, how long, which way and from whom an exchange went, and how it ended. */
 @Composable
 private fun ExchangeFacts(exchange: HttpExchange) {
-    Fact("Time", formatClock(exchange.startedAt))
-    Fact("Duration", "${exchange.durationMs} ms")
+    Fact(stringResource(Res.string.inspector_time), formatClock(exchange.startedAt))
+    Fact(stringResource(Res.string.inspector_duration), stringResource(Res.string.unit_ms, exchange.durationMs))
     Fact(
-        "Direction",
-        if (exchange.direction == HttpExchange.Direction.Incoming) "Incoming (a client called)" else "Outgoing",
+        stringResource(Res.string.inspector_direction),
+        stringResource(
+            if (exchange.direction == HttpExchange.Direction.Incoming) {
+                Res.string.inspector_direction_incoming
+            } else {
+                Res.string.inspector_direction_outgoing
+            },
+        ),
     )
-    exchange.remoteAddress?.let { Fact("Client", it) }
-    exchange.userAgent?.let { Fact("User agent", it) }
-    exchange.contentType?.let { Fact("Content type", it) }
-    bodySize(exchange)?.let { Fact("Body", it) }
-    exchange.error?.let { Fact("Error", it, radarColors.dangerText) }
+    exchange.remoteAddress?.let { Fact(stringResource(Res.string.inspector_client), it) }
+    exchange.userAgent?.let { Fact(stringResource(Res.string.inspector_user_agent), it) }
+    exchange.contentType?.let { Fact(stringResource(Res.string.inspector_content_type), it) }
+    bodySize(exchange)?.let { Fact(stringResource(Res.string.inspector_body), it) }
+    exchange.error?.let { Fact(stringResource(Res.string.common_error), it, radarColors.dangerText) }
 }
 
 @Composable
@@ -375,12 +423,12 @@ private fun CopyButton(text: String) {
             clipboard.setClipEntry(plainTextClip(text))
             copied = true
         }
-    }) { Text(if (copied) "Copied ✓" else "Copy to clipboard") }
+    }) { Text(stringResource(if (copied) Res.string.inspector_copied else Res.string.inspector_copy)) }
 }
 
 @Composable
 private fun Headers(headers: List<HttpHeader>) {
-    if (headers.isEmpty()) Text("(none)", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
+    if (headers.isEmpty()) NoneText()
     headers.forEach { (name, value) ->
         Text(
             buildAnnotatedString {
@@ -392,6 +440,12 @@ private fun Headers(headers: List<HttpHeader>) {
             fontSize = 12.sp,
         )
     }
+}
+
+/** Stands in for an empty body or header list. */
+@Composable
+private fun NoneText() {
+    Text(stringResource(Res.string.common_none), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
 }
 
 @OptIn(ExperimentalSerializationApi::class)
@@ -447,9 +501,9 @@ fun RequestInspectorScreen(exchanges: List<HttpExchange>, onClear: () -> Unit, m
             Modifier.fillMaxSize(),
             header = {
                 Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp).widthIn(max = 600.dp)) {
-                    Text("Requests", style = MaterialTheme.typography.headlineSmall)
+                    Text(stringResource(Res.string.inspector_title), style = MaterialTheme.typography.headlineSmall)
                     Text(
-                        "Every request this app made to its server, newest first, with the response.",
+                        stringResource(Res.string.inspector_description),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

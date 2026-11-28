@@ -45,6 +45,25 @@ import com.gusak.lab.radarnebo.geo.City
 import com.gusak.lab.radarnebo.geo.GeoPoint
 import com.gusak.lab.radarnebo.geo.Regions
 import com.gusak.lab.radarnebo.ui.preview.PreviewData
+import org.jetbrains.compose.resources.stringResource
+import radarnebo.shared.generated.resources.Res
+import radarnebo.shared.generated.resources.common_add
+import radarnebo.shared.generated.resources.common_cancel
+import radarnebo.shared.generated.resources.common_name
+import radarnebo.shared.generated.resources.common_remove
+import radarnebo.shared.generated.resources.favorites_add_by_coordinates
+import radarnebo.shared.generated.resources.favorites_empty_description
+import radarnebo.shared.generated.resources.favorites_empty_title
+import radarnebo.shared.generated.resources.favorites_latitude
+import radarnebo.shared.generated.resources.favorites_longitude
+import radarnebo.shared.generated.resources.favorites_quick_add
+import radarnebo.shared.generated.resources.favorites_saved_places
+import radarnebo.shared.generated.resources.favorites_search_city
+import radarnebo.shared.generated.resources.favorites_search_placeholder
+import radarnebo.shared.generated.resources.favorites_status_clear
+import radarnebo.shared.generated.resources.favorites_status_distance
+import radarnebo.shared.generated.resources.favorites_status_region_wide
+import radarnebo.shared.generated.resources.favorites_tip
 
 /**
  * Favorite places: search to add one, and each saved place with its current threat status. Shown in a
@@ -74,8 +93,8 @@ internal fun FavoritesScreen(
             OutlinedTextField(
                 value = query,
                 onValueChange = { query = it },
-                label = { Text("Search city") },
-                placeholder = { Text("e.g. Kyiv, Lviv, Odesa") },
+                label = { Text(stringResource(Res.string.favorites_search_city)) },
+                placeholder = { Text(stringResource(Res.string.favorites_search_placeholder)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -110,7 +129,7 @@ private fun LazyListScope.savedPlaces(
 ) {
     item {
         Text(
-            "SAVED PLACES",
+            stringResource(Res.string.favorites_saved_places),
             Modifier.padding(start = 4.dp, top = 8.dp),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.primary,
@@ -151,12 +170,12 @@ private fun CitySuggestion(city: City, onClick: () -> Unit) {
 private fun CoordinatesTip(onAddByCoordinates: () -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(
-            "Tip: long-press the map to add any point.",
+            stringResource(Res.string.favorites_tip),
             Modifier.weight(1f),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        TextButton(onClick = onAddByCoordinates) { Text("Add by coordinates") }
+        TextButton(onClick = onAddByCoordinates) { Text(stringResource(Res.string.favorites_add_by_coordinates)) }
     }
 }
 
@@ -170,14 +189,14 @@ private fun NoFavoritesCard(onAdd: (String, GeoPoint) -> Unit) {
             .background(MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.55f))
             .padding(16.dp),
     ) {
-        Text("No favorites yet", style = MaterialTheme.typography.titleSmall)
+        Text(stringResource(Res.string.favorites_empty_title), style = MaterialTheme.typography.titleSmall)
         Text(
-            "Add your home, family or work locations to be warned when a threat comes near.",
+            stringResource(Res.string.favorites_empty_description),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(Modifier.height(12.dp))
-        Text("Quick add", style = MaterialTheme.typography.labelLarge)
+        Text(stringResource(Res.string.favorites_quick_add), style = MaterialTheme.typography.labelLarge)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Regions.cities.take(4).forEach { city ->
                 TextButton(onClick = { onAdd(city.name, city.point) }) { Text(city.name) }
@@ -209,20 +228,25 @@ private fun FavoriteRow(favorite: FavoriteLocation, hit: ProximityHit?, onRemove
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
-                if (hit == null) {
-                    "Clear"
-                } else {
-                    "${hit.threat.type.label} · " + if (hit.insideRegion) {
-                        "region-wide in ${hit.threat.oblastName}"
-                    } else {
-                        "${hit.distanceKm.toInt()} km – ${hit.threat.title}"
-                    }
+                when {
+                    hit == null -> stringResource(Res.string.favorites_status_clear)
+                    hit.insideRegion -> stringResource(
+                        Res.string.favorites_status_region_wide,
+                        hit.threat.type.title(),
+                        hit.threat.oblastName,
+                    )
+                    else -> stringResource(
+                        Res.string.favorites_status_distance,
+                        hit.threat.type.title(),
+                        hit.distanceKm.toInt(),
+                        hit.threat.title,
+                    )
                 },
                 color = statusColor,
                 style = MaterialTheme.typography.bodySmall,
             )
         }
-        TextButton(onClick = onRemove) { Text("Remove") }
+        TextButton(onClick = onRemove) { Text(stringResource(Res.string.common_remove)) }
     }
 }
 
@@ -236,18 +260,35 @@ private fun CoordinatesDialog(onDismiss: () -> Unit, onConfirm: (String, GeoPoin
     }?.takeIf { it.lat in 44.0..53.0 && it.lon in 22.0..41.0 }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Add by coordinates") },
+        title = { Text(stringResource(Res.string.favorites_add_by_coordinates)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(name, { name = it }, label = { Text("Name") }, singleLine = true)
-                OutlinedTextField(lat, { lat = it }, label = { Text("Latitude (44–53)") }, singleLine = true)
-                OutlinedTextField(lon, { lon = it }, label = { Text("Longitude (22–41)") }, singleLine = true)
+                OutlinedTextField(
+                    name,
+                    { name = it },
+                    label = { Text(stringResource(Res.string.common_name)) },
+                    singleLine = true,
+                )
+                OutlinedTextField(
+                    lat,
+                    { lat = it },
+                    label = { Text(stringResource(Res.string.favorites_latitude)) },
+                    singleLine = true,
+                )
+                OutlinedTextField(
+                    lon,
+                    { lon = it },
+                    label = { Text(stringResource(Res.string.favorites_longitude)) },
+                    singleLine = true,
+                )
             }
         },
         confirmButton = {
-            Button(onClick = { point?.let { onConfirm(name, it) } }, enabled = point != null) { Text("Add") }
+            Button(onClick = { point?.let { onConfirm(name, it) } }, enabled = point != null) {
+                Text(stringResource(Res.string.common_add))
+            }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.common_cancel)) } },
     )
 }
 

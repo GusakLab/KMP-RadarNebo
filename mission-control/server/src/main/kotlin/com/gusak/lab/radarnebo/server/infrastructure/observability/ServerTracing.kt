@@ -8,6 +8,7 @@ import io.opentelemetry.api.common.Attributes
 import io.opentelemetry.api.trace.propagation.W3CTraceContextPropagator
 import io.opentelemetry.context.propagation.ContextPropagators
 import io.opentelemetry.exporter.otlp.trace.OtlpGrpcSpanExporter
+import io.opentelemetry.instrumentation.api.config.IncludeExclude
 import io.opentelemetry.instrumentation.ktor.v3_0.KtorServerTelemetry
 import io.opentelemetry.sdk.OpenTelemetrySdk
 import io.opentelemetry.sdk.common.CompletableResultCode
@@ -49,8 +50,8 @@ internal class ServerTracing private constructor(
 internal fun Application.installServerTracing(openTelemetry: OpenTelemetry) {
     install(KtorServerTelemetry) {
         setOpenTelemetry(openTelemetry)
-        capturedRequestHeaders(emptyList())
-        capturedResponseHeaders(emptyList())
+        requestHeaders(IncludeExclude.builder().build())
+        responseHeaders(IncludeExclude.builder().build())
     }
 }
 

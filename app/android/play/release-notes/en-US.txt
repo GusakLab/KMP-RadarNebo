@@ -1,1 +1,1 @@
-The map now outlines the territory Russia occupies, from DeepStateMap, updated daily. You can turn it off in Settings.
+New home screen widget: a map of Ukraine with the oblasts under alert and the targets in the air, and how many targets there were today, yesterday and this month. Add it from Settings. A selected target's path now lines up with its icon on the map.

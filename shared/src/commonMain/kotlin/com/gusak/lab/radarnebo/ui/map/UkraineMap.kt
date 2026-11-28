@@ -76,6 +76,7 @@ import com.gusak.lab.radarnebo.domain.ThreatMarker
 import com.gusak.lab.radarnebo.geo.GeoMath
 import com.gusak.lab.radarnebo.geo.GeoPoint
 import com.gusak.lab.radarnebo.geo.MapCity
+import com.gusak.lab.radarnebo.geo.PlaceLanguage
 import com.gusak.lab.radarnebo.geo.Regions
 import com.gusak.lab.radarnebo.geo.UkraineCities
 import com.gusak.lab.radarnebo.geo.UkraineGeometry
@@ -92,6 +93,7 @@ import com.gusak.lab.radarnebo.ui.LocalRadarColors
 import com.gusak.lab.radarnebo.ui.RadarColors
 import com.gusak.lab.radarnebo.ui.RadarTheme
 import com.gusak.lab.radarnebo.ui.formatTime
+import com.gusak.lab.radarnebo.ui.placeLanguage
 import com.gusak.lab.radarnebo.ui.preview.PreviewData
 import kotlinx.coroutines.flow.Flow
 import org.jetbrains.compose.resources.stringResource
@@ -502,7 +504,12 @@ private class MapTexts(
     val routeStop: String,
     /** "%1$s · ~%2$d min": the place a target is heading for and minutes away. */
     val prediction: String,
-)
+    /** The language to name places in. */
+    val language: PlaceLanguage,
+) {
+    /** [place]'s name in [language]; a favorite's name as its user gave it. */
+    fun name(place: Place): String = place.names?.of(language) ?: place.name
+}
 
 /** This template with its `%1$d` and `%1$s` placeholders replaced by [args], as stringResource does. */
 private fun String.fill(vararg args: Any): String =
@@ -510,8 +517,8 @@ private fun String.fill(vararg args: Any): String =
 
 private val Placeholder = Regex("""%(\d+)\$[ds]""")
 
-/** City names are measured once, on first show, and recoloured per theme when drawn. */
-private class CityLabels(private val textMeasurer: TextMeasurer) {
+/** City names, in [language], are measured once, on first show, and recoloured per theme when drawn. */
+private class CityLabels(private val textMeasurer: TextMeasurer, private val language: PlaceLanguage) {
     private val measured = mutableMapOf<MapCity, TextLayoutResult>()
 
     fun of(city: MapCity): TextLayoutResult = measured.getOrPut(city) {
@@ -520,7 +527,7 @@ private class CityLabels(private val textMeasurer: TextMeasurer) {
             city.population >= MAJOR_CITY -> MajorCityLabel
             else -> CityLabel
         }
-        textMeasurer.measure(city.name, style)
+        textMeasurer.measure(city.names.of(language), style)
     }
 }
 
@@ -543,6 +550,7 @@ private fun rememberMapScene(
         mapTiles
     }
     val transition = rememberInfiniteTransition()
+    val language = placeLanguage()
     return MapScene(
         camera = camera,
         colors = LocalRadarColors.current,
@@ -554,13 +562,14 @@ private fun rememberMapScene(
         frontline = remember(content.frontline) { buildFrontlinePath(content.frontline) },
         content = content,
         glyphs = remember(content.threats, content.tracks) { MapGlyphs(content.threats, content.tracks) },
-        labels = remember(textMeasurer) { CityLabels(textMeasurer) },
+        labels = remember(textMeasurer, language) { CityLabels(textMeasurer, language) },
         trackSmoother = remember { TrackSmoother() },
         cityFader = remember { CityLabelFader() },
         textMeasurer = textMeasurer,
         texts = MapTexts(
             routeStop = stringResource(Res.string.map_route_stop_label),
             prediction = stringResource(Res.string.map_prediction_label),
+            language = language,
         ),
         instantLabels = inspectionMode,
         pulse = transition.animateFloat(0f, 1f, infiniteRepeatable(tween(1800, easing = LinearEasing))),
@@ -1062,7 +1071,7 @@ private fun DrawScope.drawPredictedRoute(
         if (lastLabelled?.let { GeoMath.distanceKm(it, stop.place.point) < 6.0 } == true) return@forEachIndexed
         lastLabelled = stop.place.point
         val label = scene.textMeasurer.measure(
-            scene.texts.routeStop.fill(index + 1, stop.place.name, stop.etaMinutes),
+            scene.texts.routeStop.fill(index + 1, scene.texts.name(stop.place), stop.etaMinutes),
             TextStyle(color = colors.onWarning, fontSize = 11.sp, fontWeight = FontWeight.Bold),
         )
         // Alternate above/below the course line so neighbouring labels don't collide.
@@ -1122,7 +1131,7 @@ private fun DrawScope.drawPrediction(
     drawCircle(color, ring, to, style = Stroke(2.dp.toPx()))
     drawCircle(color, 2.5.dp.toPx(), to)
     val label = scene.textMeasurer.measure(
-        scene.texts.prediction.fill(prediction.place.name, prediction.etaMinutes),
+        scene.texts.prediction.fill(scene.texts.name(prediction.place), prediction.etaMinutes),
         TextStyle(color = colors.onWarning, fontSize = 11.sp, fontWeight = FontWeight.Bold),
     )
     drawWarningChip(label, Offset(to.x - label.size.width / 2, to.y + 10.dp.toPx()), colors)

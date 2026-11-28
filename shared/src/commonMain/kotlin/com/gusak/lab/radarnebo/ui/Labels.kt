@@ -3,6 +3,9 @@ package com.gusak.lab.radarnebo.ui
 import androidx.compose.runtime.Composable
 import com.gusak.lab.radarnebo.data.ThreatLevel
 import com.gusak.lab.radarnebo.data.ThreatType
+import com.gusak.lab.radarnebo.geo.PlaceLanguage
+import com.gusak.lab.radarnebo.geo.PlaceName
+import com.gusak.lab.radarnebo.tracking.Place
 import com.gusak.lab.radarnebo.tracking.PositionMode
 import com.gusak.lab.radarnebo.tracking.TargetClassifier
 import com.gusak.lab.radarnebo.tracking.TargetKind
@@ -38,6 +41,7 @@ import radarnebo.shared.generated.resources.location_type_city
 import radarnebo.shared.generated.resources.location_type_hromada
 import radarnebo.shared.generated.resources.location_type_oblast
 import radarnebo.shared.generated.resources.location_type_raion
+import radarnebo.shared.generated.resources.place_name_language
 import radarnebo.shared.generated.resources.profile_air_defense_make
 import radarnebo.shared.generated.resources.profile_air_defense_role
 import radarnebo.shared.generated.resources.profile_ballistic_missile_make
@@ -225,3 +229,19 @@ internal fun TargetProfile.makeTitle(): String = makeRes?.let { stringResource(i
 
 @Composable
 internal fun TargetProfile.roleTitle(): String = stringResource(roleRes)
+
+/** The language to name places in: the device's, with Russian taking Ukrainian, as the string resources do. */
+@Composable
+internal fun placeLanguage(): PlaceLanguage = when (stringResource(Res.string.place_name_language)) {
+    "uk" -> PlaceLanguage.Ukrainian
+    "nl" -> PlaceLanguage.Dutch
+    else -> PlaceLanguage.English
+}
+
+/** This name in the device's language. */
+@Composable
+internal fun PlaceName.local(): String = of(placeLanguage())
+
+/** A settlement's name in the device's language; a favorite's name as its user gave it. */
+@Composable
+internal fun Place.localName(): String = names?.of(placeLanguage()) ?: name

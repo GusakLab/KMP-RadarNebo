@@ -80,8 +80,12 @@ internal fun FavoritesScreen(
     var showCustom by remember { mutableStateOf(false) }
     val hits = remember(state.proximity) { state.proximity.associateBy { it.favorite.id } }
     val savedNames = state.favorites.map { it.name }.toSet()
-    val suggestions = Regions.cities.filter {
-        it.name !in savedNames && query.isNotBlank() && it.name.contains(query.trim(), ignoreCase = true)
+    val language = placeLanguage()
+    // A city matches by any of its names, whatever the device's language.
+    val suggestions = Regions.cities.filter { city ->
+        val names = with(city.names) { listOf(english, ukrainian, dutch) }
+        names.none { it in savedNames } && query.isNotBlank() &&
+            names.any { it.contains(query.trim(), ignoreCase = true) }
     }
 
     LazyColumn(
@@ -101,7 +105,7 @@ internal fun FavoritesScreen(
         }
         items(suggestions, key = { "s:" + it.name }) { city ->
             CitySuggestion(city) {
-                onAdd(city.name, city.point)
+                onAdd(city.names.of(language), city.point)
                 query = ""
             }
         }
@@ -158,7 +162,7 @@ private fun CitySuggestion(city: City, onClick: () -> Unit) {
         Text("+", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(city.name, style = MaterialTheme.typography.bodyMedium)
+            Text(city.names.local(), style = MaterialTheme.typography.bodyMedium)
             Regions.oblast(city.oblastUid)?.nameEn?.let {
                 Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -199,7 +203,8 @@ private fun NoFavoritesCard(onAdd: (String, GeoPoint) -> Unit) {
         Text(stringResource(Res.string.favorites_quick_add), style = MaterialTheme.typography.labelLarge)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Regions.cities.take(4).forEach { city ->
-                TextButton(onClick = { onAdd(city.name, city.point) }) { Text(city.name) }
+                val name = city.names.local()
+                TextButton(onClick = { onAdd(name, city.point) }) { Text(name) }
             }
         }
     }

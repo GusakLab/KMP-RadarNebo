@@ -9,6 +9,4 @@
     <string name="widget_label_yesterday">Учора</string>
     <string name="widget_pin_unsupported">Утримуйте палець на головному екрані, відкрийте «Віджети» й виберіть RadarNebo.</string>
     <string name="widget_label_month">Цей місяць</string>
-
-    <!-- New feature: the widget -->
 </resources>

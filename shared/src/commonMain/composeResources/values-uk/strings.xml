@@ -40,6 +40,7 @@
     <string name="time_just_now">щойно</string>
     <string name="time_minutes_ago">%1$d хв тому</string>
     <string name="time_hours_minutes_ago">%1$d год %2$d хв тому</string>
+    <string name="time_days_ago">%1$d дн. тому</string>
     <string name="duration_minutes">%1$d хв</string>
     <string name="duration_hours">%1$d год</string>
     <string name="duration_hours_minutes">%1$d год %2$d хв</string>
@@ -108,6 +109,7 @@
     <string name="profile_ballistic_missile_make">рф; KN-23 постачає КНДР</string>
     <string name="profile_ballistic_missile_role">Балістична ракета малої дальності, від пуску до удару — лічені хвилини</string>
     <string name="profile_kinzhal_role">Аеробалістична ракета повітряного базування, носій — МіГ-31К</string>
+    <string name="profile_guided_bomb_model">КАБ / ФАБ з модулем УМПК</string>
     <string name="profile_guided_bomb_role">Планувальна бомба, яку скидають з літака за 40–70 км від цілі</string>
     <string name="profile_tactical_aircraft_role">Винищувачі-бомбардувальники, що запускають КАБи та ракети поблизу фронту</string>
     <string name="profile_strategic_bomber_role">Далекі бомбардувальники — носії крилатих ракет Х-101 та Х-22</string>
@@ -139,11 +141,8 @@
     <string name="settings_title">Налаштування</string>
     <string name="settings_category_appearance">Вигляд</string>
     <string name="settings_category_map">Мапа</string>
-    <string name="settings_category_targets">Цілі</string>
-    <string name="settings_category_alerts">Тривоги</string>
     <string name="settings_category_alerts_tracking">Тривоги та відстеження</string>
     <string name="settings_category_developer">Для розробників</string>
-    <string name="settings_category_about">Про застосунок</string>
     <string name="settings_category_target_types">Типи цілей</string>
     <string name="settings_theme">Тема</string>
     <string name="settings_theme_description">«Системна» повторює світлу чи темну тему пристрою.</string>
@@ -189,7 +188,11 @@
     <string name="settings_targets_timeline_description">Показувати цілі та загрози, про які повідомили за цей час; цілі, що ще летять, показуються завжди.</string>
     <string name="settings_refresh_interval">Інтервал оновлення</string>
     <string name="settings_refresh_interval_description">Сервер оновлює дані кожні 10–15 с; частіші запити лише витрачають більше заряду.</string>
-    <string name="settings_connection">Підключення</string>
+    <string name="settings_category_widget">Віджет на головному екрані</string>
+    <string name="settings_add_widget">Додати віджет</string>
+    <string name="settings_add_widget_description">Тривоги, цілі в повітрі та кількість за сьогодні на головному екрані.</string>
+    <string name="settings_widget_refresh_interval">Інтервал оновлення віджета</string>
+    <string name="settings_widget_refresh_interval_description">Як часто віджет оновлюється, поки екран увімкнений. Телефон він ніколи не будить.</string>
     <string name="settings_request_inspector">Інспектор запитів</string>
     <string name="settings_request_inspector_description">Усі запити застосунку до сервера та JSON-відповіді на них.</string>
     <string name="settings_target_types_description">Як кожна загроза позначається на мапі. Червоний — тривога червоного рівня, бурштиновий — жовтого.</string>
@@ -204,29 +207,30 @@
     <string name="status_updated_at">оновлено о %1$s</string>
     <string name="status_reconnecting">Повторне підключення…</string>
     <string name="status_retrying_in">Повтор через %1$d с</string>
-    <string name="status_not_connected">Немає з\'єднання</string>
+    <string name="status_not_connected">Немає зʼєднання</string>
     <string name="status_reconnect">Перепідключитися</string>
 
     <!-- server -->
     <string name="server_state_connecting">підключення…</string>
     <string name="server_state_live">сервер працює</string>
-    <string name="server_state_degraded">сервер працює, але джерело даних збоїть</string>
+    <string name="server_state_degraded">сервер працює, дані можуть бути застарілими</string>
     <string name="server_state_offline">немає даних від сервера</string>
 
     <!-- status -->
-    <string name="status_address">Адреса</string>
-    <string name="status_status">Стан</string>
-    <string name="status_last_data">Останні дані</string>
     <string name="status_source">Джерело</string>
-    <string name="status_source_simulation">Імітація (не реальна ситуація)</string>
-    <string name="status_upstream">Зовнішнє джерело</string>
-    <string name="status_upstream_value">%1$d з %2$d запитів за останню хвилину</string>
-    <string name="status_polled">Опитування</string>
-    <string name="status_polled_value">кожні %1$d с</string>
-    <string name="status_last_poll">Останнє опитування</string>
-    <string name="status_source_error">Помилка джерела</string>
-    <string name="status_server_hint">Чи запущено сервер? Запустіть його командою ./gradlew :mission-control:server:run.</string>
+    <string name="status_server_hint">Чи запущено сервер? Запустіть його командою ./gradlew :mission-control:server:run або змініть його адресу в налаштуваннях.</string>
     <string name="status_show_requests">Показати запити</string>
+    <string name="status_show_details">Показати відомості про сервер</string>
+    <string name="status_hide_details">Приховати відомості про сервер</string>
+    <string name="status_source_simulated">ІМІТАЦІЯ</string>
+    <string name="status_source_live">НАЖИВО</string>
+    <string name="status_updated">Оновлено</string>
+    <string name="status_not_yet">ще ні</string>
+    <string name="status_seconds_ago">%1$d с тому</string>
+    <string name="status_minutes_seconds_ago">%1$d хв %2$d с тому</string>
+    <string name="status_refresh">Оновлення</string>
+    <string name="status_refresh_value">кожні %1$d с, поки застосунок відкритий</string>
+    <string name="status_offline_hint">Перевірте зʼєднання з інтернетом. Застосунок і далі пробує підключитися.</string>
 
     <!-- error -->
     <string name="error_unauthorized">Сервер вимагає дійсний ключ доступу (401)</string>
@@ -280,14 +284,14 @@
 
     <!-- targets -->
     <string name="targets_title">Цілі</string>
-    <string name="targets_summary">%1$d активних · %2$d відстежується</string>
-    <string name="targets_summary_hidden">%1$d приховано</string>
+    <string name="targets_summary">активних: %1$d · відстежується: %2$d</string>
+    <string name="targets_summary_hidden">приховано: %1$d</string>
     <string name="targets_filter_active">Активні (%1$d)</string>
     <string name="targets_filter_all">Усі (%1$d)</string>
     <string name="targets_filter">Фільтр</string>
     <string name="targets_filter_count">Фільтр · %1$d</string>
     <string name="targets_all_hidden">Усі цілі тут приховано фільтром.</string>
-    <string name="targets_empty">Поки що жодної цілі не відстежується. Ціль з\'являється, коли після тривоги про БпЛА поруч надходить наступна.</string>
+    <string name="targets_empty">Поки що жодної цілі не відстежується. Ціль зʼявляється, коли після тривоги про БпЛА поруч надходить наступна.</string>
     <string name="targets_filter_probable">Імовірні типи (%1$d)</string>
     <string name="targets_filter_kind">%1$s (%2$d)</string>
     <string name="targets_show_all">Показати всі</string>
@@ -343,6 +347,7 @@
     <string name="inspector_description">Усі запити цього застосунку до сервера, від найновіших, разом із відповідями.</string>
     <string name="inspector_filter_by_url">Фільтр за URL</string>
     <string name="inspector_clear">Очистити</string>
+    <string name="inspector_all">Усі (%1$d)</string>
     <string name="inspector_from_clients">Від клієнтів (%1$d)</string>
     <string name="inspector_upstream">До джерела (%1$d)</string>
     <string name="inspector_empty">Запитів ще немає.</string>
@@ -362,6 +367,8 @@
     <string name="inspector_request_headers">Заголовки запиту</string>
     <string name="inspector_response_headers">Заголовки відповіді</string>
     <string name="inspector_response_body">Тіло відповіді</string>
+    <string name="inspector_copy">Копіювати в буфер обміну</string>
+    <string name="inspector_copied">Скопійовано ✓</string>
 
     <!-- plurals -->
     <plurals name="targets_reports">

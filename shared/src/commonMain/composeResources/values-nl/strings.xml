@@ -40,6 +40,7 @@
     <string name="time_just_now">zojuist</string>
     <string name="time_minutes_ago">%1$d min geleden</string>
     <string name="time_hours_minutes_ago">%1$d u %2$d min geleden</string>
+    <string name="time_days_ago">%1$d d geleden</string>
     <string name="duration_minutes">%1$d min</string>
     <string name="duration_hours">%1$d u</string>
     <string name="duration_hours_minutes">%1$d u %2$d min</string>
@@ -108,6 +109,7 @@
     <string name="profile_ballistic_missile_make">Rusland; KN-23 geleverd door Noord-Korea</string>
     <string name="profile_ballistic_missile_role">Ballistische korteafstandsraket, minuten van lancering tot inslag</string>
     <string name="profile_kinzhal_role">Vanuit de lucht gelanceerde aeroballistische raket, gedragen door de MiG-31K</string>
+    <string name="profile_guided_bomb_model">KAB / FAB met UMPK-kit</string>
     <string name="profile_guided_bomb_role">Glijbom die op 40–70 km van het doel door een vliegtuig wordt afgeworpen</string>
     <string name="profile_tactical_aircraft_role">Jachtbommenwerpers die nabij het front geleide bommen en raketten afvuren</string>
     <string name="profile_strategic_bomber_role">Langeafstandsbommenwerpers die Kh-101- en Kh-22-kruisraketten lanceren</string>
@@ -139,11 +141,8 @@
     <string name="settings_title">Instellingen</string>
     <string name="settings_category_appearance">Weergave</string>
     <string name="settings_category_map">Kaart</string>
-    <string name="settings_category_targets">Doelen</string>
-    <string name="settings_category_alerts">Meldingen</string>
     <string name="settings_category_alerts_tracking">Meldingen en tracking</string>
     <string name="settings_category_developer">Ontwikkelaar</string>
-    <string name="settings_category_about">Over</string>
     <string name="settings_category_target_types">Doeltypen</string>
     <string name="settings_theme">Thema</string>
     <string name="settings_theme_description">Systeem volgt de lichte of donkere modus van je apparaat.</string>
@@ -189,7 +188,11 @@
     <string name="settings_targets_timeline_description">Doelen en dreigingen tonen die binnen deze tijd zijn gemeld; doelen die nog vliegen worden altijd getoond.</string>
     <string name="settings_refresh_interval">Vernieuwingsinterval</string>
     <string name="settings_refresh_interval_description">De server ververst zijn gegevens elke 10–15 s; sneller opvragen kost alleen meer batterij.</string>
-    <string name="settings_connection">Verbinding</string>
+    <string name="settings_category_widget">Widget op het startscherm</string>
+    <string name="settings_add_widget">Widget toevoegen</string>
+    <string name="settings_add_widget_description">Luchtalarmen, doelen in de lucht en de aantallen van vandaag op je startscherm.</string>
+    <string name="settings_widget_refresh_interval">Vernieuwingsinterval widget</string>
+    <string name="settings_widget_refresh_interval_description">Hoe vaak de widget ververst terwijl het scherm aan is. Hij wekt de telefoon nooit.</string>
     <string name="settings_request_inspector">Verzoekinspector</string>
     <string name="settings_request_inspector_description">Elk verzoek dat de app naar de server stuurt en de JSON die terugkomt.</string>
     <string name="settings_target_types_description">Hoe elke dreiging op de kaart wordt getekend. Rood is een melding van niveau rood, oranje een van niveau geel.</string>
@@ -210,23 +213,24 @@
     <!-- server -->
     <string name="server_state_connecting">verbinden…</string>
     <string name="server_state_live">server live</string>
-    <string name="server_state_degraded">server actief, maar de gegevensbron faalt</string>
+    <string name="server_state_degraded">server actief, gegevens zijn mogelijk verouderd</string>
     <string name="server_state_offline">geen gegevens van de server</string>
 
     <!-- status -->
-    <string name="status_address">Adres</string>
-    <string name="status_status">Status</string>
-    <string name="status_last_data">Laatste gegevens</string>
     <string name="status_source">Bron</string>
-    <string name="status_source_simulation">Simulatie (niet de echte situatie)</string>
-    <string name="status_upstream">Upstream</string>
-    <string name="status_upstream_value">%1$d van %2$d verzoeken in de laatste minuut</string>
-    <string name="status_polled">Opgevraagd</string>
-    <string name="status_polled_value">elke %1$d s</string>
-    <string name="status_last_poll">Laatste opvraging</string>
-    <string name="status_source_error">Bronfout</string>
-    <string name="status_server_hint">Draait de server? Start hem met ./gradlew :mission-control:server:run.</string>
+    <string name="status_server_hint">Draait de server? Start hem met ./gradlew :mission-control:server:run of wijzig zijn adres in Instellingen.</string>
     <string name="status_show_requests">Verzoeken tonen</string>
+    <string name="status_show_details">Serverdetails tonen</string>
+    <string name="status_hide_details">Serverdetails verbergen</string>
+    <string name="status_source_simulated">GESIMULEERD</string>
+    <string name="status_source_live">LIVE</string>
+    <string name="status_updated">Bijgewerkt</string>
+    <string name="status_not_yet">nog niet</string>
+    <string name="status_seconds_ago">%1$d s geleden</string>
+    <string name="status_minutes_seconds_ago">%1$d min %2$d s geleden</string>
+    <string name="status_refresh">Verversen</string>
+    <string name="status_refresh_value">elke %1$d s, zolang de app open is</string>
+    <string name="status_offline_hint">Controleer je internetverbinding. De app blijft het proberen.</string>
 
     <!-- error -->
     <string name="error_unauthorized">De server vereist een geldige toegangssleutel (401)</string>
@@ -301,7 +305,7 @@
     <string name="targets_stat_speed">Snelheid</string>
     <string name="targets_stat_direction">Richting</string>
     <string name="targets_stat_distance_flown">Afgelegde afstand</string>
-    <string name="targets_stat_tracked_for">Gevolgd sinds</string>
+    <string name="targets_stat_tracked_for">Volgduur</string>
     <string name="targets_stat_altitude">Hoogte (typisch voor de klasse)</string>
     <string name="targets_altitude_approx">~%1$s</string>
     <string name="targets_prediction">Voorspelling</string>
@@ -343,6 +347,7 @@
     <string name="inspector_description">Elk verzoek van deze app aan de server, nieuwste eerst, met het antwoord.</string>
     <string name="inspector_filter_by_url">Filteren op URL</string>
     <string name="inspector_clear">Wissen</string>
+    <string name="inspector_all">Alle (%1$d)</string>
     <string name="inspector_from_clients">Van clients (%1$d)</string>
     <string name="inspector_upstream">Upstream (%1$d)</string>
     <string name="inspector_empty">Nog geen verzoeken.</string>
@@ -362,6 +367,8 @@
     <string name="inspector_request_headers">Verzoekheaders</string>
     <string name="inspector_response_headers">Antwoordheaders</string>
     <string name="inspector_response_body">Antwoordbody</string>
+    <string name="inspector_copy">Naar klembord kopiëren</string>
+    <string name="inspector_copied">Gekopieerd ✓</string>
 
     <!-- plurals -->
     <plurals name="targets_reports">

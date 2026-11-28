@@ -41,6 +41,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import org.jetbrains.compose.resources.stringResource
+import radarnebo.shared.generated.resources.Res
+import radarnebo.shared.generated.resources.common_close
 
 /**
  * A liquid glass panel floating over the map, with a dimmed scrim around it: tapping the scrim or the close
@@ -148,13 +151,14 @@ internal const val GlassScrimFadeMillis = 200
 
 @Composable
 private fun CloseButton(onClick: () -> Unit) {
+    val description = stringResource(Res.string.common_close)
     Box(
         Modifier
             .size(40.dp)
             .clip(CircleShape)
             .background(radarColors.glassSelection)
             .clickable(role = Role.Button, onClick = onClick)
-            .semantics { contentDescription = "Close" },
+            .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) {
         Text("✕", fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurface)

@@ -1,23 +1,69 @@
 package com.gusak.lab.radarnebo.ui
 
+import androidx.compose.runtime.Composable
 import com.gusak.lab.radarnebo.geo.GeoMath
 import com.gusak.lab.radarnebo.geo.GeoPoint
 import com.gusak.lab.radarnebo.geo.Regions
+import org.jetbrains.compose.resources.stringResource
+import radarnebo.shared.generated.resources.Res
+import radarnebo.shared.generated.resources.place_in_city
+import radarnebo.shared.generated.resources.place_near_city
+import radarnebo.shared.generated.resources.place_offset_from_city
 import kotlin.math.roundToInt
 
-/** A long-pressed spot described the way a person would: "12 km NE of Uman · Cherkasy Oblast". */
-data class PlaceSummary(val suggestedName: String, val where: String, val inUkraine: Boolean)
+/**
+ * Where a long-pressed spot is, the way a person would say it: "12 km NE of Uman · Cherkasy Oblast".
+ * [localizedName] and [localizedWhere] word it in the device's language for the UI; [suggestedName] and [where]
+ * word it in English.
+ */
+data class PlaceSummary(
+    /** The nearest city. */
+    val city: String,
+    /** How far the spot is from [city], or null when it is in the city. */
+    val offsetKm: Int?,
+    /** The bearing from [city] to the spot, in degrees. */
+    val bearingDeg: Double,
+    /** The oblast the spot is in, or null outside Ukraine. */
+    val oblast: String?,
+) {
+    val inUkraine: Boolean get() = oblast != null
+
+    /** A name for a favorite at the spot, in English: "Kyiv", or "Near Uman" outside the city. */
+    val suggestedName: String get() = if (offsetKm == null) city else "Near $city"
+
+    /** "In Kyiv · Kyiv City", or "12 km NE of Uman · Cherkasy Oblast", in English. */
+    val where: String
+        get() {
+            val near = if (offsetKm == null) "In $city" else "$offsetKm km ${compass(bearingDeg)} of $city"
+            return listOfNotNull(near, oblast).joinToString(" · ")
+        }
+}
 
 fun describePlace(point: GeoPoint): PlaceSummary {
     val (city, km) = Regions.nearestCity(point)
-    val oblast = Regions.oblastAt(point)?.let(Regions::oblast)
     val cityPoint = GeoPoint(city.lat.toDouble(), city.lon.toDouble())
-    val (name, near) = if (km < NEAR_CITY_KM) {
-        city.name to "In ${city.name}"
+    return PlaceSummary(
+        city = city.name,
+        offsetKm = if (km < NEAR_CITY_KM) null else km.roundToInt(),
+        bearingDeg = GeoMath.bearingDeg(cityPoint, point),
+        oblast = Regions.oblastAt(point)?.let(Regions::oblast)?.nameEn,
+    )
+}
+
+/** [PlaceSummary.suggestedName] in the device's language. */
+@Composable
+fun PlaceSummary.localizedName(): String =
+    if (offsetKm == null) city else stringResource(Res.string.place_near_city, city)
+
+/** [PlaceSummary.where] in the device's language. */
+@Composable
+fun PlaceSummary.localizedWhere(): String {
+    val near = if (offsetKm == null) {
+        stringResource(Res.string.place_in_city, city)
     } else {
-        "Near ${city.name}" to "${km.roundToInt()} km ${compass(GeoMath.bearingDeg(cityPoint, point))} of ${city.name}"
+        stringResource(Res.string.place_offset_from_city, offsetKm, compassTitle(bearingDeg), city)
     }
-    return PlaceSummary(name, listOfNotNull(near, oblast?.nameEn).joinToString(" · "), inUkraine = oblast != null)
+    return listOfNotNull(near, oblast).joinToString(" · ")
 }
 
 /** Within this distance of a city's centre a spot counts as "in" the city. */

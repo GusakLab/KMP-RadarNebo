@@ -164,6 +164,18 @@ kotlin {
 dependencies {
     androidRuntimeClasspath(libs.compose.uiTooling)
 }
+
+// A phone set to Russian shows the Ukrainian text rather than the English default: the resources are built from a
+// copy that adds the Ukrainian strings as values-ru.
+val composeResourcesWithRussian = tasks.register<Sync>("composeResourcesWithRussian") {
+    val resources = layout.projectDirectory.dir("src/commonMain/composeResources")
+    from(resources)
+    from(resources.dir("values-uk")) { into("values-ru") }
+    into(layout.buildDirectory.dir("generated/composeResourcesWithRussian"))
+}
+compose.resources {
+    customDirectory("commonMain", layout.dir(composeResourcesWithRussian.map { it.destinationDir }))
+}
 // Targets JVM 11 like the Kotlin code. The macOS trackpad pinch bridge (jvmMain's MacTrackpad.java) reaches the
 // JDK-internal com.apple.eawt.event package by reflection, so it compiles on any JDK; apps running it need
 // --add-exports java.desktop/com.apple.eawt.event=ALL-UNNAMED at run time.

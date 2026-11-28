@@ -50,6 +50,59 @@ import com.gusak.lab.radarnebo.data.ThemeMode
 import com.gusak.lab.radarnebo.tracking.TargetClassifier
 import com.gusak.lab.radarnebo.tracking.TargetProfile
 import com.gusak.lab.radarnebo.ui.map.TargetIcon
+import org.jetbrains.compose.resources.stringResource
+import radarnebo.shared.generated.resources.Res
+import radarnebo.shared.generated.resources.common_add
+import radarnebo.shared.generated.resources.common_open
+import radarnebo.shared.generated.resources.map_background_none
+import radarnebo.shared.generated.resources.map_background_satellite
+import radarnebo.shared.generated.resources.map_background_streets
+import radarnebo.shared.generated.resources.palette_blue_honor
+import radarnebo.shared.generated.resources.palette_catppuccin
+import radarnebo.shared.generated.resources.palette_dracula
+import radarnebo.shared.generated.resources.palette_nord
+import radarnebo.shared.generated.resources.palette_obsidian_plum
+import radarnebo.shared.generated.resources.palette_radar
+import radarnebo.shared.generated.resources.palette_smoked_copper
+import radarnebo.shared.generated.resources.palette_solarized
+import radarnebo.shared.generated.resources.settings_add_widget
+import radarnebo.shared.generated.resources.settings_add_widget_description
+import radarnebo.shared.generated.resources.settings_category_alerts_tracking
+import radarnebo.shared.generated.resources.settings_category_appearance
+import radarnebo.shared.generated.resources.settings_category_developer
+import radarnebo.shared.generated.resources.settings_category_map
+import radarnebo.shared.generated.resources.settings_category_target_types
+import radarnebo.shared.generated.resources.settings_category_widget
+import radarnebo.shared.generated.resources.settings_color_scheme
+import radarnebo.shared.generated.resources.settings_color_scheme_description
+import radarnebo.shared.generated.resources.settings_drones_only
+import radarnebo.shared.generated.resources.settings_drones_only_description
+import radarnebo.shared.generated.resources.settings_frontline
+import radarnebo.shared.generated.resources.settings_frontline_description
+import radarnebo.shared.generated.resources.settings_map_background
+import radarnebo.shared.generated.resources.settings_map_background_description
+import radarnebo.shared.generated.resources.settings_max_drones
+import radarnebo.shared.generated.resources.settings_max_drones_description
+import radarnebo.shared.generated.resources.settings_refresh_interval
+import radarnebo.shared.generated.resources.settings_refresh_interval_description
+import radarnebo.shared.generated.resources.settings_request_inspector
+import radarnebo.shared.generated.resources.settings_request_inspector_description
+import radarnebo.shared.generated.resources.settings_target_types_description
+import radarnebo.shared.generated.resources.settings_targets_timeline
+import radarnebo.shared.generated.resources.settings_targets_timeline_description
+import radarnebo.shared.generated.resources.settings_theme
+import radarnebo.shared.generated.resources.settings_theme_description
+import radarnebo.shared.generated.resources.settings_warning_radius
+import radarnebo.shared.generated.resources.settings_warning_radius_description
+import radarnebo.shared.generated.resources.settings_widget_refresh_interval
+import radarnebo.shared.generated.resources.settings_widget_refresh_interval_description
+import radarnebo.shared.generated.resources.theme_dark
+import radarnebo.shared.generated.resources.theme_light
+import radarnebo.shared.generated.resources.theme_system
+import radarnebo.shared.generated.resources.unit_km
+import radarnebo.shared.generated.resources.unit_minutes
+import radarnebo.shared.generated.resources.unit_seconds
+import radarnebo.shared.generated.resources.unit_speed_range
 import kotlin.math.roundToInt
 
 /** A change to the settings, as [SettingsScreen] hands it on: a function from the old settings to the new. */
@@ -78,18 +131,18 @@ internal fun SettingsScreen(
         AlertsSection(settings, onChange)
         if (onAddWidget != null) WidgetSection(settings, onChange, onAddWidget)
         if (onOpenRequests != null) {
-            SettingsSection("Developer", "{ }") {
+            SettingsSection(stringResource(Res.string.settings_category_developer), "{ }") {
                 SettingRow(
-                    "Request inspector",
-                    "Every request the app sends to its server and the JSON it gets back.",
+                    stringResource(Res.string.settings_request_inspector),
+                    stringResource(Res.string.settings_request_inspector_description),
                 ) {
-                    OutlinedButton(onClick = onOpenRequests) { Text("Open") }
+                    OutlinedButton(onClick = onOpenRequests) { Text(stringResource(Res.string.common_open)) }
                 }
             }
         }
-        SettingsSection("Target types", "✈") {
+        SettingsSection(stringResource(Res.string.settings_category_target_types), "✈") {
             Text(
-                "How each threat is drawn on the map. Red is a red-level alert, amber a yellow-level one.",
+                stringResource(Res.string.settings_target_types_description),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -103,16 +156,16 @@ internal fun SettingsScreen(
 
 @Composable
 private fun AppearanceSection(settings: AppSettings, onChange: SettingsChange) {
-    SettingsSection("Appearance", "◐") {
-        SettingBlock("Theme", "System follows your device's light or dark setting.") {
+    SettingsSection(stringResource(Res.string.settings_category_appearance), "◐") {
+        SettingBlock(stringResource(Res.string.settings_theme), stringResource(Res.string.settings_theme_description)) {
             Segmented(
                 options = ThemeMode.entries,
                 selected = settings.themeMode,
                 label = {
                     when (it) {
-                        ThemeMode.System -> "System"
-                        ThemeMode.Light -> "Light"
-                        ThemeMode.Dark -> "Dark"
+                        ThemeMode.System -> stringResource(Res.string.theme_system)
+                        ThemeMode.Light -> stringResource(Res.string.theme_light)
+                        ThemeMode.Dark -> stringResource(Res.string.theme_dark)
                     }
                 },
                 onSelect = { mode -> onChange { it.copy(themeMode = mode) } },
@@ -120,8 +173,8 @@ private fun AppearanceSection(settings: AppSettings, onChange: SettingsChange) {
         }
         SectionDivider()
         SettingBlock(
-            "Color scheme",
-            "Colours of the whole app and the map. Every scheme has a light and a dark variant.",
+            stringResource(Res.string.settings_color_scheme),
+            stringResource(Res.string.settings_color_scheme_description),
         ) {
             PalettePicker(settings.colorPalette, onSelect = { palette -> onChange { it.copy(colorPalette = palette) } })
         }
@@ -130,19 +183,19 @@ private fun AppearanceSection(settings: AppSettings, onChange: SettingsChange) {
 
 @Composable
 private fun MapSection(settings: AppSettings, onChange: SettingsChange) {
-    SettingsSection("Map", "◎") {
+    SettingsSection(stringResource(Res.string.settings_category_map), "◎") {
         SettingBlock(
-            "Background",
-            "What the map shows under the oblasts. Map and satellite tiles are downloaded from Esri.",
+            stringResource(Res.string.settings_map_background),
+            stringResource(Res.string.settings_map_background_description),
         ) {
             Segmented(
                 options = MapBackground.entries,
                 selected = settings.mapBackground,
                 label = {
                     when (it) {
-                        MapBackground.None -> "No map"
-                        MapBackground.Streets -> "Map"
-                        MapBackground.Satellite -> "Satellite"
+                        MapBackground.None -> stringResource(Res.string.map_background_none)
+                        MapBackground.Streets -> stringResource(Res.string.map_background_streets)
+                        MapBackground.Satellite -> stringResource(Res.string.map_background_satellite)
                     }
                 },
                 onSelect = { background -> onChange { it.copy(mapBackground = background) } },
@@ -150,8 +203,8 @@ private fun MapSection(settings: AppSettings, onChange: SettingsChange) {
         }
         SectionDivider()
         SliderSetting(
-            title = "Drones on the map",
-            description = "The most drones drawn at once; fewer keeps the map readable and fast.",
+            title = stringResource(Res.string.settings_max_drones),
+            description = stringResource(Res.string.settings_max_drones_description),
             value = settings.maxMapMarkers,
             range = AppSettings.MAX_MARKERS_RANGE,
             format = { "$it" },
@@ -159,8 +212,8 @@ private fun MapSection(settings: AppSettings, onChange: SettingsChange) {
         )
         SectionDivider()
         SwitchSetting(
-            title = "Frontline",
-            description = "Outline the territory Russia occupies. From DeepStateMap, refreshed daily.",
+            title = stringResource(Res.string.settings_frontline),
+            description = stringResource(Res.string.settings_frontline_description),
             checked = settings.showFrontline,
             onCheckedChange = { v -> onChange { it.copy(showFrontline = v) } },
         )
@@ -169,19 +222,19 @@ private fun MapSection(settings: AppSettings, onChange: SettingsChange) {
 
 @Composable
 private fun AlertsSection(settings: AppSettings, onChange: SettingsChange) {
-    SettingsSection("Alerts & tracking", "⚠") {
+    SettingsSection(stringResource(Res.string.settings_category_alerts_tracking), "⚠") {
         SliderSetting(
-            title = "Warning radius",
-            description = "Threats this close to a favorite place raise a warning.",
+            title = stringResource(Res.string.settings_warning_radius),
+            description = stringResource(Res.string.settings_warning_radius_description),
             value = settings.proximityRadiusKm,
             range = AppSettings.RADIUS_RANGE,
-            format = { "$it km" },
+            format = { stringResource(Res.string.unit_km, it) },
             onChange = { v -> onChange { it.copy(proximityRadiusKm = v) } },
         )
         SectionDivider()
         SwitchSetting(
-            title = "Drones only",
-            description = "Hide missiles, aviation and other threat types.",
+            title = stringResource(Res.string.settings_drones_only),
+            description = stringResource(Res.string.settings_drones_only_description),
             checked = settings.dronesOnly,
             onCheckedChange = { v -> onChange { it.copy(dronesOnly = v) } },
         )
@@ -192,11 +245,11 @@ private fun AlertsSection(settings: AppSettings, onChange: SettingsChange) {
         )
         SectionDivider()
         SliderSetting(
-            title = "Refresh interval",
-            description = "The server refreshes its data every 10–15 s; polling faster only uses more battery.",
+            title = stringResource(Res.string.settings_refresh_interval),
+            description = stringResource(Res.string.settings_refresh_interval_description),
             value = settings.pollSeconds,
             range = AppSettings.POLL_RANGE,
-            format = { "$it s" },
+            format = { stringResource(Res.string.unit_seconds, it) },
             onChange = { v -> onChange { it.copy(pollSeconds = v) } },
         )
     }
@@ -204,17 +257,20 @@ private fun AlertsSection(settings: AppSettings, onChange: SettingsChange) {
 
 @Composable
 private fun WidgetSection(settings: AppSettings, onChange: SettingsChange, onAddWidget: () -> Unit) {
-    SettingsSection("Home screen widget", "▦") {
-        SettingRow("Add the widget", "Alerts, targets in the air and today's counts on your home screen.") {
-            OutlinedButton(onClick = onAddWidget) { Text("Add") }
+    SettingsSection(stringResource(Res.string.settings_category_widget), "▦") {
+        SettingRow(
+            stringResource(Res.string.settings_add_widget),
+            stringResource(Res.string.settings_add_widget_description),
+        ) {
+            OutlinedButton(onClick = onAddWidget) { Text(stringResource(Res.string.common_add)) }
         }
         SectionDivider()
         SliderSetting(
-            title = "Widget refresh interval",
-            description = "How often the widget refreshes while the screen is on. It never wakes the phone.",
+            title = stringResource(Res.string.settings_widget_refresh_interval),
+            description = stringResource(Res.string.settings_widget_refresh_interval_description),
             value = settings.widgetRefreshMinutes,
             range = AppSettings.WIDGET_REFRESH_RANGE,
-            format = { "$it min" },
+            format = { stringResource(Res.string.unit_minutes, it) },
             onChange = { v -> onChange { it.copy(widgetRefreshMinutes = v) } },
         )
     }
@@ -311,7 +367,7 @@ private fun SliderSetting(
     description: String,
     value: Int,
     range: IntRange,
-    format: (Int) -> String,
+    format: @Composable (Int) -> String,
     onChange: (Int) -> Unit,
 ) {
     val valueRange = range.first.toFloat()..range.last.toFloat()
@@ -346,8 +402,8 @@ private val TARGET_WINDOW_STOPS = listOf(10, 15, 20, 30, 45, 60, 90, 120, 180, 2
 private fun TargetWindowSetting(minutes: Int, onChange: (Int) -> Unit) {
     val nearest = TARGET_WINDOW_STOPS.indices.minBy { kotlin.math.abs(TARGET_WINDOW_STOPS[it] - minutes) }
     SliderSetting(
-        title = "Targets timeline",
-        description = "Show targets and alert threats reported within this time; targets still in flight always show.",
+        title = stringResource(Res.string.settings_targets_timeline),
+        description = stringResource(Res.string.settings_targets_timeline_description),
         value = nearest,
         range = TARGET_WINDOW_STOPS.indices,
         format = { formatDuration(TARGET_WINDOW_STOPS[it]) },
@@ -356,7 +412,12 @@ private fun TargetWindowSetting(minutes: Int, onChange: (Int) -> Unit) {
 }
 
 @Composable
-private fun <T> Segmented(options: List<T>, selected: T, label: (T) -> String, onSelect: (T) -> Unit) {
+private fun <T> Segmented(
+    options: List<T>,
+    selected: T,
+    label: @Composable (T) -> String,
+    onSelect: (T) -> Unit,
+) {
     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
         options.forEachIndexed { index, option ->
             SegmentedButton(
@@ -369,16 +430,19 @@ private fun <T> Segmented(options: List<T>, selected: T, label: (T) -> String, o
 }
 
 /** Display name of a colour scheme. */
-internal fun ColorPalette.label(): String = when (this) {
-    ColorPalette.Radar -> "Radar"
-    ColorPalette.Nord -> "Nord"
-    ColorPalette.Dracula -> "Dracula"
-    ColorPalette.Solarized -> "Solarized"
-    ColorPalette.Catppuccin -> "Catppuccin"
-    ColorPalette.ObsidianPlum -> "Obsidian Plum"
-    ColorPalette.SmokedCopper -> "Smoked Copper"
-    ColorPalette.BlueHonor -> "Blue Honor"
-}
+@Composable
+internal fun ColorPalette.label(): String = stringResource(
+    when (this) {
+        ColorPalette.Radar -> Res.string.palette_radar
+        ColorPalette.Nord -> Res.string.palette_nord
+        ColorPalette.Dracula -> Res.string.palette_dracula
+        ColorPalette.Solarized -> Res.string.palette_solarized
+        ColorPalette.Catppuccin -> Res.string.palette_catppuccin
+        ColorPalette.ObsidianPlum -> Res.string.palette_obsidian_plum
+        ColorPalette.SmokedCopper -> Res.string.palette_smoked_copper
+        ColorPalette.BlueHonor -> Res.string.palette_blue_honor
+    },
+)
 
 /** Every scheme as a tile showing its background and accent, in the current light or dark variant. */
 @OptIn(ExperimentalLayoutApi::class)
@@ -439,14 +503,14 @@ private fun TargetTypeRow(profile: TargetProfile) {
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(profile.kind.label, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+            Text(profile.kind.title(), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+            val speed = profile.cruiseSpeedKmh?.let { stringResource(Res.string.unit_speed_range, it.first, it.last) }
             Text(
-                listOfNotNull(profile.model, profile.cruiseSpeedKmh?.let { "${it.first}–${it.last} km/h" })
-                    .joinToString(" · "),
+                listOfNotNull(profile.modelTitle(), speed).joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall,
             )
             Text(
-                profile.role,
+                profile.roleTitle(),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

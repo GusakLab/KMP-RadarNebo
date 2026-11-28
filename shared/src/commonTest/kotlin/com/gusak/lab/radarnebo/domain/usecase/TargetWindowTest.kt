@@ -4,7 +4,8 @@ import com.gusak.lab.radarnebo.data.Alert
 import com.gusak.lab.radarnebo.data.AppSettings
 import com.gusak.lab.radarnebo.data.FavoriteLocation
 import com.gusak.lab.radarnebo.data.Threat
-import com.gusak.lab.radarnebo.ui.formatAgo
+import com.gusak.lab.radarnebo.ui.Ago
+import com.gusak.lab.radarnebo.ui.agoOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Duration
@@ -54,7 +55,7 @@ class TargetWindowTest {
 
     @Test
     fun agesOverADayAreInDays() {
-        assertEquals("5 h 3 min ago", formatAgo(now - 5.hours - 3.minutes, now))
-        assertEquals("49 d ago", formatAgo(now - 49.days - 2.hours, now))
+        assertEquals(Ago.HoursMinutes(5, 3), agoOf(now - 5.hours - 3.minutes, now))
+        assertEquals(Ago.Days(49), agoOf(now - 49.days - 2.hours, now))
     }
 }

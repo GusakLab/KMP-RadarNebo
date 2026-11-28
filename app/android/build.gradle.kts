@@ -1,4 +1,5 @@
 import java.util.Properties
+import javax.inject.Inject
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -24,8 +25,6 @@ dependencies {
 
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtimeCompose)
-    // The widget's launch offer is a full-screen page in the app's Material theme.
-    implementation(libs.compose.material3)
 
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.analytics)
@@ -112,4 +111,32 @@ android {
         buildConfig = true
         compose = true
     }
+}
+
+/** Writes the Ukrainian strings as values-ru, so a phone set to Russian shows them rather than the English default. */
+abstract class RussianFromUkrainian : DefaultTask() {
+    @get:InputDirectory
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val ukrainian: DirectoryProperty
+
+    @get:OutputDirectory
+    abstract val output: DirectoryProperty
+
+    @get:Inject
+    abstract val files: FileSystemOperations
+
+    @TaskAction
+    fun copy() {
+        files.sync {
+            from(ukrainian)
+            into(output.dir("values-ru"))
+        }
+    }
+}
+
+val russianFromUkrainian = tasks.register<RussianFromUkrainian>("russianFromUkrainian") {
+    ukrainian.set(layout.projectDirectory.dir("src/main/res/values-uk"))
+}
+androidComponents.onVariants { variant ->
+    variant.sources.res?.addGeneratedSourceDirectory(russianFromUkrainian, RussianFromUkrainian::output)
 }

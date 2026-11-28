@@ -1,11 +1,5 @@
 package com.gusak.lab.radarnebo.ui
 
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
-import com.gusak.lab.radarnebo.data.ThemeMode
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
@@ -15,11 +9,13 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
@@ -35,6 +31,8 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
@@ -42,8 +40,19 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.gusak.lab.radarnebo.data.ThemeMode
+import org.jetbrains.compose.resources.stringResource
+import radarnebo.shared.generated.resources.Res
+import radarnebo.shared.generated.resources.cd_enter_cinematic
+import radarnebo.shared.generated.resources.cd_exit_cinematic
+import radarnebo.shared.generated.resources.cd_hide_targets
+import radarnebo.shared.generated.resources.cd_server_requests
+import radarnebo.shared.generated.resources.cd_show_targets
+import radarnebo.shared.generated.resources.cd_warning_radius
+import radarnebo.shared.generated.resources.unit_km
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -58,6 +67,7 @@ internal fun CinematicToggle(cinematic: Boolean, onToggle: (Boolean) -> Unit, mo
     val primary = MaterialTheme.colorScheme.primary
     val onPrimary = MaterialTheme.colorScheme.onPrimary
     val progress by animateFloatAsState(if (cinematic) 1f else 0f, tween(durationMillis = 450))
+    val description = stringResource(if (cinematic) Res.string.cd_exit_cinematic else Res.string.cd_enter_cinematic)
 
     Box(
         modifier
@@ -66,7 +76,7 @@ internal fun CinematicToggle(cinematic: Boolean, onToggle: (Boolean) -> Unit, mo
             .background(lerp(radarColors.overlay, primary, progress), CircleShape)
             .border(1.5.dp, primary.copy(alpha = 1f - progress), CircleShape)
             .toggleable(value = cinematic, role = Role.Switch, onValueChange = onToggle)
-            .semantics { contentDescription = if (cinematic) "Exit cinematic mode" else "Enter cinematic mode" },
+            .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) {
         if (progress < 1f) {
@@ -134,6 +144,7 @@ internal fun TargetsButton(open: Boolean, activeCount: Int, onClick: () -> Unit,
     val primary = MaterialTheme.colorScheme.primary
     val onPrimary = MaterialTheme.colorScheme.onPrimary
     val progress by animateFloatAsState(if (open) 1f else 0f, tween(durationMillis = 300))
+    val description = stringResource(if (open) Res.string.cd_hide_targets else Res.string.cd_show_targets)
     Box(modifier.size(48.dp)) {
         Box(
             Modifier
@@ -142,7 +153,7 @@ internal fun TargetsButton(open: Boolean, activeCount: Int, onClick: () -> Unit,
                 .background(lerp(radarColors.overlay, primary, progress), CircleShape)
                 .border(1.5.dp, primary.copy(alpha = 1f - progress), CircleShape)
                 .toggleable(value = open, role = Role.Switch, onValueChange = { onClick() })
-                .semantics { contentDescription = if (open) "Hide targets" else "Show tracked targets" },
+                .semantics { contentDescription = description },
             contentAlignment = Alignment.Center,
         ) {
             Canvas(Modifier.size(24.dp)) { drawCrosshair(lerp(primary, onPrimary, progress)) }
@@ -159,6 +170,7 @@ internal fun RadiusButton(open: Boolean, radiusKm: Int, onClick: () -> Unit, mod
     val primary = MaterialTheme.colorScheme.primary
     val onPrimary = MaterialTheme.colorScheme.onPrimary
     val progress by animateFloatAsState(if (open) 1f else 0f, tween(durationMillis = 300))
+    val description = stringResource(Res.string.cd_warning_radius, radiusKm)
     Box(modifier.size(48.dp)) {
         Box(
             Modifier
@@ -167,7 +179,7 @@ internal fun RadiusButton(open: Boolean, radiusKm: Int, onClick: () -> Unit, mod
                 .background(lerp(radarColors.overlay, primary, progress), CircleShape)
                 .border(1.5.dp, primary.copy(alpha = 1f - progress), CircleShape)
                 .toggleable(value = open, role = Role.Switch, onValueChange = { onClick() })
-                .semantics { contentDescription = "Warning radius, $radiusKm km" },
+                .semantics { contentDescription = description },
             contentAlignment = Alignment.Center,
         ) {
             Canvas(Modifier.size(24.dp)) { drawRadius(lerp(primary, onPrimary, progress)) }
@@ -181,7 +193,12 @@ internal fun RadiusButton(open: Boolean, radiusKm: Int, onClick: () -> Unit, mod
                 .padding(horizontal = 5.dp, vertical = 1.dp),
             contentAlignment = Alignment.Center,
         ) {
-            Text("$radiusKm km", color = onPrimary, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+            Text(
+                stringResource(Res.string.unit_km, radiusKm),
+                color = onPrimary,
+                fontSize = 9.sp,
+                fontWeight = FontWeight.Bold,
+            )
         }
     }
 }
@@ -190,6 +207,7 @@ internal fun RadiusButton(open: Boolean, radiusKm: Int, onClick: () -> Unit, mod
 @Composable
 internal fun RequestsButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     val primary = MaterialTheme.colorScheme.primary
+    val description = stringResource(Res.string.cd_server_requests)
     Box(
         modifier
             .size(48.dp)
@@ -197,7 +215,7 @@ internal fun RequestsButton(onClick: () -> Unit, modifier: Modifier = Modifier) 
             .background(radarColors.overlay, CircleShape)
             .border(1.5.dp, primary, CircleShape)
             .clickable(role = Role.Button, onClick = onClick)
-            .semantics { contentDescription = "Requests to the server" },
+            .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) {
         Canvas(Modifier.size(22.dp)) { drawExchange(primary) }

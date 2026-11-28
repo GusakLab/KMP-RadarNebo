@@ -1,1 +1,1 @@
-De kaart omlijnt nu het gebied dat Rusland bezet, op basis van DeepStateMap, dagelijks bijgewerkt. Je kunt dit uitzetten in Instellingen.
+Nieuwe widget voor je startscherm: een kaart van Oekraïne met de oblasten met luchtalarm en de doelen in de lucht, en hoeveel doelen er vandaag, gisteren en deze maand waren. Voeg hem toe via Instellingen. Het pad van een geselecteerd doel sluit nu aan op het pictogram op de kaart.

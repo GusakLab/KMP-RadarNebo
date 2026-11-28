@@ -47,9 +47,8 @@ enum class TileSource(
         template.replace("{z}", "$z").replace("{x}", "$x").replace("{y}", "$y")
 
     internal companion object {
-        /** The tiles for [background]; street maps and satellite imagery follow the theme. Null shows no map. */
-        fun of(background: MapBackground, dark: Boolean): TileSource? = when (background) {
-            MapBackground.None -> null
+        /** The tiles for [background]; street maps and satellite imagery follow the theme. */
+        fun of(background: MapBackground, dark: Boolean): TileSource = when (background) {
             MapBackground.Streets -> if (dark) DarkStreets else LightStreets
             MapBackground.Satellite -> if (dark) NightSatellite else Satellite
         }

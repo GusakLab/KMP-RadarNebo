@@ -54,7 +54,6 @@ import org.jetbrains.compose.resources.stringResource
 import radarnebo.shared.generated.resources.Res
 import radarnebo.shared.generated.resources.common_add
 import radarnebo.shared.generated.resources.common_open
-import radarnebo.shared.generated.resources.map_background_none
 import radarnebo.shared.generated.resources.map_background_satellite
 import radarnebo.shared.generated.resources.map_background_streets
 import radarnebo.shared.generated.resources.palette_blue_honor
@@ -193,7 +192,6 @@ private fun MapSection(settings: AppSettings, onChange: SettingsChange) {
                 selected = settings.mapBackground,
                 label = {
                     when (it) {
-                        MapBackground.None -> stringResource(Res.string.map_background_none)
                         MapBackground.Streets -> stringResource(Res.string.map_background_streets)
                         MapBackground.Satellite -> stringResource(Res.string.map_background_satellite)
                     }

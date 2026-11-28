@@ -193,7 +193,6 @@ drift; the original literal is the reliable anchor. `shared/…/` = `shared/src/
 | `palette_blue_honor` | shared/…/ui/SettingsScreen.kt:331 | `` ColorPalette.BlueHonor -> "Blue Honor" `` | Blue Honor | Kept untranslated: unclear whether it is a brand reference (Honor) or descriptive. |
 | `settings_map_background` | shared/…/ui/SettingsScreen.kt:105 | `` SettingBlock("Background", "What the map shows under the oblasts. Map and satellite tiles are downloaded from Esri.") { `` | Background |  |
 | `settings_map_background_description` | shared/…/ui/SettingsScreen.kt:105 | `` SettingBlock("Background", "What the map shows under the oblasts. Map and satellite tiles are downloaded from Esri.") { `` | What the map shows under the oblasts. Map and satellite tiles are downloaded from Esri. |  |
-| `map_background_none` | shared/…/ui/SettingsScreen.kt:111 | `` MapBackground.None -> "No map" `` | No map |  |
 | `map_background_streets` | shared/…/ui/SettingsScreen.kt:112 | `` MapBackground.Streets -> "Map" `` | Map |  |
 | `map_background_satellite` | shared/…/ui/SettingsScreen.kt:113 | `` MapBackground.Satellite -> "Satellite" `` | Satellite |  |
 | `settings_max_drones` | shared/…/ui/SettingsScreen.kt:121 | `` title = "Drones on the map", `` | Drones on the map |  |

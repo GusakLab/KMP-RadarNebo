@@ -171,7 +171,6 @@
     <string name="settings_map_background_description">What the map shows under the oblasts. Map and satellite tiles are downloaded from Esri.</string>
 
     <!-- map -->
-    <string name="map_background_none">No map</string>
     <string name="map_background_streets">Map</string>
     <string name="map_background_satellite">Satellite</string>
 

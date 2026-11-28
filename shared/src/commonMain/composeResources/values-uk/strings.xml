@@ -171,7 +171,6 @@
     <string name="settings_map_background_description">Що показувати під областями. Тайли мапи та супутникових знімків завантажуються з Esri.</string>
 
     <!-- map -->
-    <string name="map_background_none">Без мапи</string>
     <string name="map_background_streets">Мапа</string>
     <string name="map_background_satellite">Супутник</string>
 

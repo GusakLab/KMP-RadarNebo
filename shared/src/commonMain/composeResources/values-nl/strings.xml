@@ -171,7 +171,6 @@
     <string name="settings_map_background_description">Wat de kaart onder de oblasten toont. Kaart- en satelliettegels komen van Esri.</string>
 
     <!-- map -->
-    <string name="map_background_none">Geen kaart</string>
     <string name="map_background_streets">Kaart</string>
     <string name="map_background_satellite">Satelliet</string>
 

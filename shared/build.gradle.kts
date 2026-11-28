@@ -195,6 +195,17 @@ tasks.withType<Test>().configureEach {
     }
 }
 
+// ./gradlew :shared:jvmTest --tests '*MapBackgroundPreviewsTest*' -PmapBackgroundPreviews renders the Kyiv pictures
+// Settings shows for each map background into composeResources/drawable (downloading satellite tiles).
+tasks.named<Test>("jvmTest") {
+    if (providers.gradleProperty("mapBackgroundPreviews").isPresent) {
+        val drawables = layout.projectDirectory.dir("src/commonMain/composeResources/drawable")
+        systemProperty("map.previews.dir", drawables.asFile.absolutePath)
+        systemProperty("kotlinx.coroutines.test.default_timeout", "20m")
+        outputs.upToDateWhen { false }
+    }
+}
+
 // ./gradlew :shared:jvmTest --tests '*ContrastScreenshotsTest*' -PcontrastScreenshots[=Radar,Nord,…] renders every
 // overlay and dialog per map background and theme (downloading satellite tiles) into build/contrast.
 tasks.named<Test>("jvmTest") {

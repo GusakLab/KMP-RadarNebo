@@ -1,15 +1,15 @@
 package com.gusak.lab.radarnebo.ui
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -38,7 +38,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -50,13 +53,17 @@ import com.gusak.lab.radarnebo.data.ThemeMode
 import com.gusak.lab.radarnebo.tracking.TargetClassifier
 import com.gusak.lab.radarnebo.tracking.TargetProfile
 import com.gusak.lab.radarnebo.ui.map.TargetIcon
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import radarnebo.shared.generated.resources.Res
 import radarnebo.shared.generated.resources.common_add
 import radarnebo.shared.generated.resources.common_open
-import radarnebo.shared.generated.resources.map_background_none
 import radarnebo.shared.generated.resources.map_background_satellite
 import radarnebo.shared.generated.resources.map_background_streets
+import radarnebo.shared.generated.resources.map_preview_satellite_dark
+import radarnebo.shared.generated.resources.map_preview_satellite_light
+import radarnebo.shared.generated.resources.map_preview_streets_dark
+import radarnebo.shared.generated.resources.map_preview_streets_light
 import radarnebo.shared.generated.resources.palette_blue_honor
 import radarnebo.shared.generated.resources.palette_catppuccin
 import radarnebo.shared.generated.resources.palette_dracula
@@ -173,35 +180,22 @@ private fun AppearanceSection(settings: AppSettings, onChange: SettingsChange) {
         }
         SectionDivider()
         SettingBlock(
-            stringResource(Res.string.settings_color_scheme),
-            stringResource(Res.string.settings_color_scheme_description),
+            stringResource(Res.string.settings_map_background),
+            stringResource(Res.string.settings_map_background_description),
         ) {
-            PalettePicker(settings.colorPalette, onSelect = { palette -> onChange { it.copy(colorPalette = palette) } })
+            MapBackgroundPicker(
+                settings.mapBackground,
+                onSelect = { background -> onChange { it.copy(mapBackground = background) } },
+            )
         }
+        SectionDivider()
+        PaletteSlider(settings.colorPalette, onSelect = { palette -> onChange { it.copy(colorPalette = palette) } })
     }
 }
 
 @Composable
 private fun MapSection(settings: AppSettings, onChange: SettingsChange) {
     SettingsSection(stringResource(Res.string.settings_category_map), "◎") {
-        SettingBlock(
-            stringResource(Res.string.settings_map_background),
-            stringResource(Res.string.settings_map_background_description),
-        ) {
-            Segmented(
-                options = MapBackground.entries,
-                selected = settings.mapBackground,
-                label = {
-                    when (it) {
-                        MapBackground.None -> stringResource(Res.string.map_background_none)
-                        MapBackground.Streets -> stringResource(Res.string.map_background_streets)
-                        MapBackground.Satellite -> stringResource(Res.string.map_background_satellite)
-                    }
-                },
-                onSelect = { background -> onChange { it.copy(mapBackground = background) } },
-            )
-        }
-        SectionDivider()
         SliderSetting(
             title = stringResource(Res.string.settings_max_drones),
             description = stringResource(Res.string.settings_max_drones_description),
@@ -444,54 +438,122 @@ internal fun ColorPalette.label(): String = stringResource(
     },
 )
 
-/** Every scheme as a tile showing its background and accent, in the current light or dark variant. */
-@OptIn(ExperimentalLayoutApi::class)
+/**
+ * The colour schemes on a stepped slider, one checkpoint per scheme. The chip shows the scheme under the thumb,
+ * with its background and accent in the current light or dark variant; the scheme applies on release.
+ */
 @Composable
-private fun PalettePicker(selected: ColorPalette, onSelect: (ColorPalette) -> Unit) {
-    val dark = radarColors.isDark
-    FlowRow(
-        Modifier.fillMaxWidth().selectableGroup(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+private fun PaletteSlider(selected: ColorPalette, onSelect: (ColorPalette) -> Unit) {
+    val palettes = ColorPalette.entries
+    val last = palettes.lastIndex.toFloat()
+    val slider = remember(selected) {
+        SliderState(selected.ordinal.toFloat(), steps = palettes.size - 2, 0f..last)
+    }
+    val shown = palettes[slider.value.roundToInt()]
+    val shownName = shown.label()
+    Column(Modifier.fillMaxWidth()) {
+        SettingRow(
+            stringResource(Res.string.settings_color_scheme),
+            stringResource(Res.string.settings_color_scheme_description),
+        ) {
+            PaletteChip(shown, paletteSwatch(shown, radarColors.isDark))
+        }
+        Slider(
+            slider,
+            modifier = Modifier.semantics { stateDescription = shownName },
+            onValueChange = { slider.value = it },
+            onValueChangeFinished = { onSelect(palettes[slider.value.roundToInt()]) },
+        )
+    }
+}
+
+@Composable
+private fun PaletteChip(palette: ColorPalette, swatch: PaletteSwatch) {
+    val colors = MaterialTheme.colorScheme
+    Row(
+        Modifier
+            .background(colors.primaryContainer, RoundedCornerShape(8.dp))
+            .padding(start = 6.dp, top = 4.dp, end = 10.dp, bottom = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        ColorPalette.entries.forEach { palette ->
-            PaletteTile(
-                palette,
-                paletteSwatch(palette, dark),
-                isSelected = palette == selected,
-                onClick = { onSelect(palette) },
+        Box(
+            Modifier.size(18.dp).clip(CircleShape).background(swatch.background)
+                .border(1.dp, colors.outlineVariant, CircleShape),
+        ) {
+            Box(Modifier.size(9.dp).align(Alignment.Center).clip(CircleShape).background(swatch.accent))
+        }
+        Spacer(Modifier.width(6.dp))
+        Text(palette.label(), style = MaterialTheme.typography.labelLarge, color = colors.onPrimaryContainer)
+    }
+}
+
+/** Each map background as a picture of Kyiv in it, in the current light or dark variant. */
+@Composable
+private fun MapBackgroundPicker(selected: MapBackground, onSelect: (MapBackground) -> Unit) {
+    val dark = radarColors.isDark
+    Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        MapBackground.entries.forEach { background ->
+            MapBackgroundCard(
+                background,
+                isSelected = background == selected,
+                dark = dark,
+                onClick = { onSelect(background) },
+                modifier = Modifier.weight(1f),
             )
         }
     }
 }
 
 @Composable
-private fun PaletteTile(palette: ColorPalette, swatch: PaletteSwatch, isSelected: Boolean, onClick: () -> Unit) {
+private fun MapBackgroundCard(
+    background: MapBackground,
+    isSelected: Boolean,
+    dark: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val colors = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(14.dp)
-    Row(
-        Modifier
+    val (picture, label) = when (background) {
+        MapBackground.Streets ->
+            (if (dark) Res.drawable.map_preview_streets_dark else Res.drawable.map_preview_streets_light) to
+                Res.string.map_background_streets
+        MapBackground.Satellite ->
+            (if (dark) Res.drawable.map_preview_satellite_dark else Res.drawable.map_preview_satellite_light) to
+                Res.string.map_background_satellite
+    }
+    Column(
+        modifier
             .clip(shape)
-            .background(if (isSelected) colors.primaryContainer else colors.surface.copy(alpha = 0.5f))
             .border(if (isSelected) 2.dp else 1.dp, if (isSelected) colors.primary else colors.outlineVariant, shape)
-            .selectable(isSelected, role = Role.RadioButton, onClick = onClick)
-            .padding(start = 8.dp, top = 8.dp, end = 12.dp, bottom = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
+            .selectable(isSelected, role = Role.RadioButton, onClick = onClick),
     ) {
-        Box(
-            Modifier.size(24.dp).clip(CircleShape).background(swatch.background)
-                .border(1.dp, colors.outlineVariant, CircleShape),
-        ) {
-            Box(Modifier.size(12.dp).align(Alignment.Center).clip(CircleShape).background(swatch.accent))
-        }
-        Spacer(Modifier.width(8.dp))
-        Text(
-            palette.label(),
-            style = MaterialTheme.typography.labelLarge,
-            color = if (isSelected) colors.onPrimaryContainer else colors.onSurface,
+        Image(
+            painterResource(picture),
+            contentDescription = null,
+            modifier = Modifier.fillMaxWidth().aspectRatio(PREVIEW_ASPECT),
+            contentScale = ContentScale.Crop,
         )
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .background(if (isSelected) colors.primaryContainer else colors.surface.copy(alpha = 0.5f))
+                .padding(vertical = 8.dp),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (isSelected) Text("✓ ", color = colors.onPrimaryContainer, style = MaterialTheme.typography.labelLarge)
+            Text(
+                stringResource(label),
+                style = MaterialTheme.typography.labelLarge,
+                color = if (isSelected) colors.onPrimaryContainer else colors.onSurface,
+            )
+        }
     }
 }
+
+/** The pictures' shape, as MapBackgroundPreviewsTest renders them (600 × 360 px). */
+private const val PREVIEW_ASPECT = 600f / 360f
 
 /** Legend entry: the icon in both alert colours, the class, typical models and what it does. */
 @Composable

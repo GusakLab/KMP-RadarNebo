@@ -39,6 +39,7 @@ include(":mission-control:server")
 include(":mission-control:ui")
 include(":app:android")
 include(":app:desktop")
+include(":app:web")
 // Android Studio's hot-reload run configurations ask for the bare task "hotRun" (or "hotDev") plus --mainClass.
 // Gradle runs a bare task in every project that has it, so each run would also start the other desktop app's
 // hotRun. Narrow it to the project that owns the main class (the mainClass in each project's compose.desktop block).

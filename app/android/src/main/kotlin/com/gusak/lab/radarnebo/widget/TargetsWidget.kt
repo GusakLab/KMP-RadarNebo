@@ -123,12 +123,18 @@ class TargetsWidget : AppWidgetProvider(), KoinComponent {
 
         /**
          * Asks the launcher to pin the widget; false when it can't, and the user has to add it from the widget
-         * picker.
+         * picker. Also false while the app has no foreground activity.
          */
         fun requestPin(context: Context): Boolean {
             val manager = AppWidgetManager.getInstance(context)
             if (!manager.isRequestPinAppWidgetSupported) return false
-            return manager.requestPinAppWidget(ComponentName(context, TargetsWidget::class.java), null, null)
+            return try {
+                manager.requestPinAppWidget(ComponentName(context, TargetsWidget::class.java), null, null)
+            } catch (_: IllegalStateException) {
+                // The system refuses a pin unless the app is in the foreground. An activity's onCreate can run before
+                // it counts as foreground, as when it starts behind the lock screen.
+                false
+            }
         }
 
         internal fun widgetIds(context: Context): IntArray =

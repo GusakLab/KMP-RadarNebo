@@ -39,6 +39,10 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_targets_info" />
         </receiver>
+        <service
+            android:name=".widget.WidgetRefreshJob"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
         <activity
             android:name=".RequestInspectorActivity"
             android:exported="false"

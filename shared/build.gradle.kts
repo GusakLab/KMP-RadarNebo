@@ -96,6 +96,10 @@ kotlin {
     wasmJs {
         browser()
     }
+    // Safari 27 runs Compose on Kotlin/Wasm with a blank screen, so the web app ships a Kotlin/JS build for it.
+    js {
+        browser()
+    }
 
     android {
         namespace = "com.gusak.lab.radarnebo.shared"
@@ -158,7 +162,7 @@ kotlin {
         iosMain.dependencies {
             implementation(libs.ktor.client.darwin)
         }
-        wasmJsMain.dependencies {
+        webMain.dependencies {
             implementation(libs.ktor.client.js)
         }
         commonTest.dependencies {

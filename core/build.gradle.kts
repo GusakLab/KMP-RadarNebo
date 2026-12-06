@@ -21,6 +21,10 @@ kotlin {
     wasmJs {
         browser()
     }
+    // Safari 27 runs Compose on Kotlin/Wasm with a blank screen, so the web app ships a Kotlin/JS build for it.
+    js {
+        browser()
+    }
     jvm {
         compilerOptions {
             jvmTarget = JvmTarget.JVM_11

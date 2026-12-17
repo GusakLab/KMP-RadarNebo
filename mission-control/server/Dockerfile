@@ -1,6 +1,6 @@
 # The fat jar is built outside Docker (`./gradlew :mission-control:server:buildFatJar`): Gradle configures every
 # module, Android included, so building it here would need the Android SDK in the image.
-FROM eclipse-temurin:21-jre@sha256:d77e090ae1f6970c047b443c6f0a6c1358b0426d44432bb5a7753408cd43de0d
+FROM eclipse-temurin:21-jre@sha256:29a28010cbba870b62ada5c495c258393aef8476c9ba886059de4901024bbd6b
 
 # The deploy prunes old images by this label, leaving other apps on the VM alone.
 LABEL org.opencontainers.image.title=radarnebo-server
